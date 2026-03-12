@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SubjectSeeder::class,
             QuestionSeeder::class,
+            CardSeeder::class,
         ]);
     }
 }

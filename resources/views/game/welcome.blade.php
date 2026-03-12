@@ -116,10 +116,18 @@
                class="inline-block bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 mr-4">
                 🏆 ดูอันดับ
             </a>
+            <a href="{{ route('gacha.index') }}" 
+               class="inline-block bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 mr-4">
+                🎰 กาชาปอง
+            </a>
+            <a href="{{ route('cards.collection') }}" 
+               class="inline-block bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 mr-4">
+                🗂️ คอลเลกชัน
+            </a>
             
             @if(request()->cookie('player_nickname'))
                 <a href="{{ route('player.edit-nickname') }}" 
-                   class="inline-block bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 mr-4">
+                   class="inline-block bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 mr-4">
                     ✏️ แก้ไขชื่อ
                 </a>
             @endif

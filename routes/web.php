@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\CardController;
+use App\Http\Controllers\GachaController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\ProfileController;
@@ -33,6 +35,21 @@ Route::get('/clear-player', function () {
 
     return redirect()->route('home')->with('success', 'ข้อมูลผู้เล่นถูกล้างแล้ว');
 })->name('player.clear');
+
+// Gacha Routes
+Route::prefix('gacha')->name('gacha.')->group(function () {
+    Route::get('/', [GachaController::class, 'index'])->name('index');
+    Route::post('/draw/single', [GachaController::class, 'drawSingle'])->name('draw.single');
+    Route::post('/draw/multiple', [GachaController::class, 'drawMultiple'])->name('draw.multiple');
+});
+
+// Card Collection Routes
+Route::prefix('cards')->name('cards.')->group(function () {
+    Route::get('/', [CardController::class, 'index'])->name('index');
+    Route::get('/collection', [CardController::class, 'collection'])->name('collection');
+    Route::get('/stats', [CardController::class, 'stats'])->name('stats');
+    Route::get('/{card}', [CardController::class, 'show'])->name('show');
+});
 
 // Game API Routes
 Route::post('/game/submit-answer', [GameController::class, 'submitAnswer'])->name('game.submit-answer');

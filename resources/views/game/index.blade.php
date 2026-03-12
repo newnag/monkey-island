@@ -83,6 +83,32 @@
             </div>
         </div>
 
+        <!-- Card Collection Section -->
+        <div class="bg-gradient-to-br from-purple-100 via-pink-50 to-orange-50 rounded-2xl p-6 mb-8 shadow-lg border border-purple-100">
+            <h3 class="text-2xl font-bold text-gray-800 mb-2 text-center">🎴 ระบบสะสมการ์ด</h3>
+            <p class="text-center text-gray-500 text-sm mb-5">สุ่มการ์ดเทพเจ้าสุดหายาก สะสมให้ครบ!</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <a href="{{ route('gacha.index') }}"
+                   class="flex flex-col items-center bg-gradient-to-br from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-5 px-4 rounded-2xl transition duration-300 transform hover:scale-105 shadow-lg">
+                    <span class="text-4xl mb-2">🎰</span>
+                    <span class="text-lg">กาชาปอง</span>
+                    <span class="text-xs opacity-80 mt-1">สุ่มรับการ์ด</span>
+                </a>
+                <a href="{{ route('cards.index') }}"
+                   class="flex flex-col items-center bg-gradient-to-br from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-bold py-5 px-4 rounded-2xl transition duration-300 transform hover:scale-105 shadow-lg">
+                    <span class="text-4xl mb-2">📚</span>
+                    <span class="text-lg">สมุดการ์ด</span>
+                    <span class="text-xs opacity-80 mt-1">ดูการ์ดทั้งหมด</span>
+                </a>
+                <a href="{{ route('cards.collection') }}"
+                   class="flex flex-col items-center bg-gradient-to-br from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white font-bold py-5 px-4 rounded-2xl transition duration-300 transform hover:scale-105 shadow-lg">
+                    <span class="text-4xl mb-2">🗂️</span>
+                    <span class="text-lg">คอลเลกชัน</span>
+                    <span class="text-xs opacity-80 mt-1">การ์ดของฉัน</span>
+                </a>
+            </div>
+        </div>
+
         <!-- Available Subjects -->
         <div class="bg-white rounded-2xl p-6 shadow-lg">
             <h3 class="text-2xl font-bold text-gray-800 mb-4 text-center">📚 วิชาที่เปิดให้เล่น</h3>
@@ -104,6 +130,10 @@
             <a href="{{ route('game.leaderboard') }}" 
                class="inline-block bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 mr-4">
                 🏆 ดูอันดับ
+            </a>
+            <a href="{{ route('gacha.index') }}" 
+               class="inline-block bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 mr-4">
+                🎰 กาชาปอง
             </a>
             <a href="{{ route('admin.dashboard') }}" 
                class="inline-block bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105">

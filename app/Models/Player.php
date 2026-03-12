@@ -22,6 +22,41 @@ class Player extends Model
         return $this->hasMany(Leaderboard::class);
     }
 
+    /**
+     * Cards owned by this player
+     */
+    public function cards()
+    {
+        return $this->belongsToMany(Card::class, 'player_cards')
+            ->withPivot('quantity', 'first_obtained_at')
+            ->withTimestamps();
+    }
+
+    /**
+     * Player cards pivot records
+     */
+    public function playerCards()
+    {
+        return $this->hasMany(PlayerCard::class);
+    }
+
+    /**
+     * Get collection statistics
+     */
+    public function getCardCollectionStats()
+    {
+        $totalCards = Card::count();
+        $ownedCards = $this->cards()->count();
+        $totalQuantity = $this->playerCards()->sum('quantity');
+
+        return [
+            'total_unique' => $totalCards,
+            'owned_unique' => $ownedCards,
+            'completion_rate' => $totalCards > 0 ? round(($ownedCards / $totalCards) * 100, 1) : 0,
+            'total_quantity' => $totalQuantity,
+        ];
+    }
+
     public static function generatePlayerCode()
     {
         do {
