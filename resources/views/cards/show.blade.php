@@ -5,7 +5,7 @@
     <div class="max-w-2xl mx-auto">
         <!-- Back Button -->
         <div class="mb-6">
-            <a href="{{ url()->previous() }}" class="inline-flex items-center text-gray-600 hover:text-gray-800 transition">
+            <a href="{{ url()->previous() }}" class="inline-flex items-center text-white/80 hover:text-white transition bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl">
                 <i class="fas fa-arrow-left mr-2"></i>กลับ
             </a>
         </div>
@@ -85,11 +85,11 @@
                         </div>
 
                         <!-- Actions -->
-                        <div class="flex gap-4">
-                            <a href="{{ route('gacha.index') }}" class="flex-1 py-4 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-xl font-bold text-center shadow-lg transition">
+                        <div class="flex gap-3">
+                            <a href="{{ route('gacha.index') }}" class="btn-game flex-1 py-4 rounded-xl font-bold text-center shadow-lg transition-all duration-200">
                                 <i class="fas fa-gift mr-2"></i>สุ่มการ์ด
                             </a>
-                            <a href="{{ route('cards.index') }}" class="flex-1 py-4 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white rounded-xl font-bold text-center shadow-lg transition">
+                            <a href="{{ route('cards.index') }}" class="flex-1 py-4 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white rounded-xl font-bold text-center shadow-lg transition-all duration-200">
                                 <i class="fas fa-book mr-2"></i>สมุดการ์ด
                             </a>
                         </div>

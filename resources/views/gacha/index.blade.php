@@ -4,28 +4,28 @@
 <div class="min-h-screen py-8 px-4">
     <div class="max-w-6xl mx-auto">
         <!-- Header -->
-        <div class="text-center mb-8">
-            <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 mb-4">
+        <div class="text-center mb-8 fade-in-up">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-3 heading-font drop-shadow-lg">
                 🎰 กาชาปอง
             </h1>
-            <p class="text-gray-600">สุ่มรับการ์ดเทพเจ้าสุดพิเศษ!</p>
+            <p class="text-white/70">สุ่มรับการ์ดเทพเจ้าสุดพิเศษ!</p>
         </div>
 
         <!-- Navigation -->
-        <div class="flex justify-center gap-4 mb-8">
-            <a href="{{ route('gacha.index') }}" class="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-semibold shadow-lg">
-                <i class="fas fa-gift mr-2"></i>สุ่มการ์ด
+        <div class="flex justify-center gap-2 sm:gap-3 mb-8 fade-in-up">
+            <a href="{{ route('gacha.index') }}" class="px-4 sm:px-6 py-2 bg-white/20 backdrop-blur text-white rounded-full font-semibold shadow-lg border border-white/20 text-sm">
+                <i class="fas fa-gift mr-1.5"></i>สุ่มการ์ด
             </a>
-            <a href="{{ route('cards.index') }}" class="px-6 py-2 bg-white text-gray-700 rounded-full font-semibold shadow hover:bg-gray-50 transition">
-                <i class="fas fa-book mr-2"></i>สมุดการ์ด
+            <a href="{{ route('cards.index') }}" class="px-4 sm:px-6 py-2 bg-white/10 text-white/80 rounded-full font-semibold hover:bg-white/20 transition text-sm">
+                <i class="fas fa-book mr-1.5"></i>สมุดการ์ด
             </a>
-            <a href="{{ route('cards.collection') }}" class="px-6 py-2 bg-white text-gray-700 rounded-full font-semibold shadow hover:bg-gray-50 transition">
-                <i class="fas fa-folder mr-2"></i>คอลเลกชัน
+            <a href="{{ route('cards.collection') }}" class="px-4 sm:px-6 py-2 bg-white/10 text-white/80 rounded-full font-semibold hover:bg-white/20 transition text-sm">
+                <i class="fas fa-folder mr-1.5"></i>คอลเลกชัน
             </a>
         </div>
 
         <!-- Gacha Machine -->
-        <div class="bg-white rounded-3xl shadow-2xl p-8 mb-8">
+        <div class="card-game rounded-2xl p-6 sm:p-8 mb-8 fade-in-up">
             <!-- Gacha Display Area -->
             <div id="gacha-display" class="relative min-h-[400px] flex items-center justify-center mb-8">
                 <!-- Initial State -->
@@ -67,17 +67,17 @@
 
             <!-- Draw Buttons -->
             <div class="flex flex-col sm:flex-row justify-center gap-4">
-                <button onclick="drawSingle()" id="btn-single" class="px-8 py-4 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white rounded-2xl font-bold text-lg shadow-lg transform hover:scale-105 transition-all duration-300">
-                    <i class="fas fa-star mr-2"></i>สุ่ม 1 ครั้ง
+                <button onclick="drawSingle()" id="btn-single" class="btn-game btn-primary-game btn-lg">
+                    <i class="fas fa-star"></i> สุ่ม 1 ครั้ง
                 </button>
-                <button onclick="drawMultiple()" id="btn-multi" class="px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-2xl font-bold text-lg shadow-lg transform hover:scale-105 transition-all duration-300">
-                    <i class="fas fa-stars mr-2"></i>สุ่ม 10 ครั้ง
+                <button onclick="drawMultiple()" id="btn-multi" class="btn-game bg-gradient-to-r from-purple-500 to-pink-500 text-white btn-lg hover:from-purple-600 hover:to-pink-600">
+                    <i class="fas fa-layer-group"></i> สุ่ม 10 ครั้ง
                 </button>
             </div>
         </div>
 
         <!-- Rarity Info -->
-        <div class="bg-white rounded-3xl shadow-xl p-6">
+        <div class="card-game rounded-2xl p-6 fade-in-up">
             <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">
                 <i class="fas fa-info-circle mr-2 text-blue-500"></i>อัตราการดรอป
             </h3>

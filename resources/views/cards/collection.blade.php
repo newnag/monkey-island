@@ -4,28 +4,28 @@
 <div class="min-h-screen py-8 px-4">
     <div class="max-w-6xl mx-auto">
         <!-- Header -->
-        <div class="text-center mb-8">
-            <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-500 via-teal-500 to-blue-500 mb-4">
+        <div class="text-center mb-8 fade-in-up">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-3 heading-font drop-shadow-lg">
                 🗂️ คอลเลกชันของฉัน
             </h1>
-            <p class="text-gray-600">การ์ดที่คุณสะสมได้ทั้งหมด</p>
+            <p class="text-white/70">การ์ดที่คุณสะสมได้ทั้งหมด</p>
         </div>
 
         <!-- Navigation -->
-        <div class="flex justify-center gap-4 mb-8">
-            <a href="{{ route('gacha.index') }}" class="px-6 py-2 bg-white text-gray-700 rounded-full font-semibold shadow hover:bg-gray-50 transition">
-                <i class="fas fa-gift mr-2"></i>สุ่มการ์ด
+        <div class="flex justify-center gap-2 sm:gap-3 mb-8 fade-in-up">
+            <a href="{{ route('gacha.index') }}" class="px-4 sm:px-6 py-2 bg-white/10 text-white/80 rounded-full font-semibold hover:bg-white/20 transition text-sm">
+                <i class="fas fa-gift mr-1.5"></i>สุ่มการ์ด
             </a>
-            <a href="{{ route('cards.index') }}" class="px-6 py-2 bg-white text-gray-700 rounded-full font-semibold shadow hover:bg-gray-50 transition">
-                <i class="fas fa-book mr-2"></i>สมุดการ์ด
+            <a href="{{ route('cards.index') }}" class="px-4 sm:px-6 py-2 bg-white/10 text-white/80 rounded-full font-semibold hover:bg-white/20 transition text-sm">
+                <i class="fas fa-book mr-1.5"></i>สมุดการ์ด
             </a>
-            <a href="{{ route('cards.collection') }}" class="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-semibold shadow-lg">
-                <i class="fas fa-folder mr-2"></i>คอลเลกชัน
+            <a href="{{ route('cards.collection') }}" class="px-4 sm:px-6 py-2 bg-white/20 backdrop-blur text-white rounded-full font-semibold shadow-lg border border-white/20 text-sm">
+                <i class="fas fa-folder mr-1.5"></i>คอลเลกชัน
             </a>
         </div>
 
         <!-- Collection Stats -->
-        <div class="bg-white rounded-3xl shadow-xl p-6 mb-8">
+        <div class="card-game rounded-2xl p-6 mb-8 fade-in-up">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div class="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl">
                     <div class="text-3xl font-bold text-blue-600">{{ $stats['owned_unique'] }}/{{ $stats['total_unique'] }}</div>
@@ -172,7 +172,7 @@
 
         @else
         <!-- Empty Collection -->
-        <div class="bg-white rounded-3xl shadow-xl p-12 text-center">
+        <div class="card-game rounded-2xl p-12 text-center fade-in-up">
             <div class="text-8xl mb-6">🎴</div>
             <h3 class="text-2xl font-bold text-gray-700 mb-4">ยังไม่มีการ์ดในคอลเลกชัน</h3>
             <p class="text-gray-500 mb-6">ไปสุ่มการ์ดเพื่อเริ่มต้นสะสมกันเลย!</p>

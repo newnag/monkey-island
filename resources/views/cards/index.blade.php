@@ -4,28 +4,28 @@
 <div class="min-h-screen py-8 px-4">
     <div class="max-w-6xl mx-auto">
         <!-- Header -->
-        <div class="text-center mb-8">
-            <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-500 to-pink-400 mb-4">
+        <div class="text-center mb-8 fade-in-up">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-3 heading-font drop-shadow-lg">
                 📚 สมุดการ์ด
             </h1>
-            <p class="text-gray-600">รวมการ์ดเทพเจ้าทั้งหมดในระบบ</p>
+            <p class="text-white/70">รวมการ์ดเทพเจ้าทั้งหมดในระบบ</p>
         </div>
 
         <!-- Navigation -->
-        <div class="flex justify-center gap-4 mb-8">
-            <a href="{{ route('gacha.index') }}" class="px-6 py-2 bg-white text-gray-700 rounded-full font-semibold shadow hover:bg-gray-50 transition">
-                <i class="fas fa-gift mr-2"></i>สุ่มการ์ด
+        <div class="flex justify-center gap-2 sm:gap-3 mb-8 fade-in-up">
+            <a href="{{ route('gacha.index') }}" class="px-4 sm:px-6 py-2 bg-white/10 text-white/80 rounded-full font-semibold hover:bg-white/20 transition text-sm">
+                <i class="fas fa-gift mr-1.5"></i>สุ่มการ์ด
             </a>
-            <a href="{{ route('cards.index') }}" class="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-semibold shadow-lg">
-                <i class="fas fa-book mr-2"></i>สมุดการ์ด
+            <a href="{{ route('cards.index') }}" class="px-4 sm:px-6 py-2 bg-white/20 backdrop-blur text-white rounded-full font-semibold shadow-lg border border-white/20 text-sm">
+                <i class="fas fa-book mr-1.5"></i>สมุดการ์ด
             </a>
-            <a href="{{ route('cards.collection') }}" class="px-6 py-2 bg-white text-gray-700 rounded-full font-semibold shadow hover:bg-gray-50 transition">
-                <i class="fas fa-folder mr-2"></i>คอลเลกชัน
+            <a href="{{ route('cards.collection') }}" class="px-4 sm:px-6 py-2 bg-white/10 text-white/80 rounded-full font-semibold hover:bg-white/20 transition text-sm">
+                <i class="fas fa-folder mr-1.5"></i>คอลเลกชัน
             </a>
         </div>
 
         <!-- Stats -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-8 fade-in-up">
             <div class="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl p-4 text-white text-center shadow-lg">
                 <div class="text-3xl font-bold">{{ $rarityStats['legendary'] }}</div>
                 <div class="text-sm opacity-90">ตำนาน</div>
@@ -45,7 +45,7 @@
         </div>
 
         <!-- Filter -->
-        <div class="bg-white rounded-2xl shadow-lg p-4 mb-8">
+        <div class="card-game rounded-2xl p-4 mb-8 fade-in-up">
             <div class="flex flex-wrap justify-center gap-2">
                 <button onclick="filterCards('all')" class="filter-btn active px-4 py-2 rounded-full text-sm font-semibold transition" data-filter="all">
                     ทั้งหมด
