@@ -70,9 +70,10 @@
                 </div>
                 <div class="flex-1">
                     <div class="w-full bg-gray-200 rounded-full h-6 overflow-hidden">
-                        <div class="bg-gradient-to-r from-blue-400 to-indigo-500 h-full rounded-full transition-all duration-1000 flex items-center justify-end pr-2" 
-                             style="width: 0%" data-audience-bar="{{ strtolower($opt) }}">
-                            <span class="text-white text-xs font-bold" data-audience-percent="{{ strtolower($opt) }}">0%</span>
+                        <div class="bg-gradient-to-r from-blue-400 to-indigo-500 h-full rounded-full transition-all duration-1000 flex items-center justify-end pr-2"
+                             data-audience-bar="{{ strtolower($opt) }}"
+                             :style="`width: ${audiencePercent('option_{{ strtolower($opt) }}')}%`">
+                            <span class="text-white text-xs font-bold" data-audience-percent="{{ strtolower($opt) }}" x-text="`${audiencePercent('option_{{ strtolower($opt) }}')}%`">0%</span>
                         </div>
                     </div>
                 </div>
@@ -121,8 +122,8 @@
                     กลับไปเล่นต่อ
                 </button>
             </form>
-            <button class="flex-1 py-3 px-6 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300" 
-                    onclick="window.gameQuestion.quitGame()">
+            <button class="flex-1 py-3 px-6 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                    type="button" @click="quitGame()">
                 <i class="fas fa-sign-out-alt mr-2"></i>
                 ออกจากเกม
             </button>
@@ -145,24 +146,27 @@
 <!-- Result Modal -->
 <dialog id="result-modal">
     <!-- Success/Fail Header -->
-    <div id="result-header" class="p-6 text-center">
-        <div id="result-icon" class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 animate-scale-in">
-            <i class="text-3xl"></i>
+    <div id="result-header" class="p-6 text-center"
+         :class="lastCorrect ? 'bg-gradient-to-r from-emerald-500 to-green-600' : 'bg-gradient-to-r from-red-500 to-rose-600'">
+        <div id="result-icon" class="w-20 h-20 bg-white/20 backdrop-blur rounded-full flex items-center justify-center mx-auto mb-4 animate-scale-in">
+            <i class="text-3xl text-white" :class="lastCorrect ? 'fas fa-check' : 'fas fa-times'"></i>
         </div>
-        <h3 id="result-title" class="font-bold text-2xl mb-2"></h3>
-        <p id="result-message" class="text-lg"></p>
+        <h3 id="result-title" class="font-bold text-2xl mb-2 text-white" x-text="lastCorrect ? 'ถูกต้อง!' : 'ผิด!'"></h3>
+        <p id="result-message" class="text-lg" :class="lastCorrect ? 'text-emerald-100' : 'text-red-100'"
+           x-text="lastCorrect ? 'เยี่ยมมาก! คุณตอบถูก' : `คำตอบที่ถูกต้องคือ ${correctAnswer ? optionLetter(correctAnswer) : ''}`"></p>
     </div>
-    
+
     <!-- Score Display -->
     <div class="px-6 pb-6">
         <div id="score-change" class="bg-gray-50 rounded-2xl p-4 mb-4 text-center">
             <div class="text-gray-500 text-sm mb-1">คะแนนที่ได้</div>
-            <div id="score-value" class="text-3xl font-bold"></div>
+            <div id="score-value" class="text-3xl font-bold" :class="lastCorrect ? 'text-emerald-600' : 'text-red-600'"
+                 x-text="lastCorrect ? `+${lastPointsEarned}` : '0'"></div>
         </div>
-        
-        <button id="next-question-btn" 
+
+        <button id="next-question-btn" type="button" @click="proceedNext()"
                 class="w-full py-4 px-6 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
-            <span id="next-btn-text">คำถามถัดไป</span>
+            <span id="next-btn-text" x-text="pendingFinished ? 'ดูผลลัพธ์' : 'คำถามถัดไป'">คำถามถัดไป</span>
             <i class="fas fa-arrow-right ml-2"></i>
         </button>
     </div>

@@ -47,28 +47,28 @@ class Leaderboard extends Model
     {
         // ใช้ single query update แทนการ loop เพื่อ performance ที่ดีขึ้น
         $table = (new self)->getTable();
-        
+
         // Build conditions
         $conditions = [];
         $bindings = [];
-        
+
         if ($subjectId) {
             $conditions[] = 'subject_id = ?';
             $bindings[] = $subjectId;
         } else {
             $conditions[] = 'subject_id IS NULL';
         }
-        
+
         if ($mode) {
             $conditions[] = 'mode = ?';
             $bindings[] = $mode;
         }
-        
+
         $whereClause = implode(' AND ', $conditions);
-        
+
         // Use database-specific ranking query
         $driver = \DB::getDriverName();
-        
+
         if ($driver === 'mysql' || $driver === 'mariadb') {
             // MySQL/MariaDB: Use user variables for ranking
             \DB::statement('SET @rank := 0');
@@ -85,30 +85,36 @@ class Leaderboard extends Model
         } else {
             // SQLite/PostgreSQL: Fallback to efficient batch update
             $leaderboards = self::query()
-                ->when($subjectId, fn($q) => $q->where('subject_id', $subjectId))
-                ->when(!$subjectId, fn($q) => $q->whereNull('subject_id'))
-                ->when($mode, fn($q) => $q->where('mode', $mode))
+                ->when($subjectId, fn ($q) => $q->where('subject_id', $subjectId))
+                ->when(! $subjectId, fn ($q) => $q->whereNull('subject_id'))
+                ->when($mode, fn ($q) => $q->where('mode', $mode))
                 ->orderByDesc('score')
                 ->orderBy('time_taken')
                 ->pluck('id')
                 ->toArray();
-            
-            if (!empty($leaderboards)) {
+
+            if (! empty($leaderboards)) {
+                // Parameter-bind every value (including the ids themselves)
+                // instead of interpolating them into the SQL string.
                 $cases = [];
+                $caseBindings = [];
                 $ids = [];
+
                 foreach ($leaderboards as $rank => $id) {
-                    $cases[] = "WHEN {$id} THEN " . ($rank + 1);
+                    $cases[] = 'WHEN ? THEN ?';
+                    $caseBindings[] = $id;
+                    $caseBindings[] = $rank + 1;
                     $ids[] = $id;
                 }
-                
+
                 $caseStatement = implode(' ', $cases);
-                $idsString = implode(',', $ids);
-                
+                $placeholders = implode(',', array_fill(0, count($ids), '?'));
+
                 \DB::update("
                     UPDATE {$table}
                     SET rank = CASE id {$caseStatement} END
-                    WHERE id IN ({$idsString})
-                ");
+                    WHERE id IN ({$placeholders})
+                ", array_merge($caseBindings, $ids));
             }
         }
     }

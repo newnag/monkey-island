@@ -6,27 +6,34 @@ use Illuminate\Database\Eloquent\Model;
 
 class GameSession extends Model
 {
+    /**
+     * `total_score`, `correct_answers`, and `helpers_used` are deliberately
+     * excluded from mass assignment (T3.3, extended in T4.6 when the 4
+     * `helper_*` boolean columns were consolidated into `helpers_used`):
+     * they are server-authoritative game state, computed and written
+     * exclusively by App\Services\GameService/App\Services\HelperService
+     * (and GameController::useHelper()) via query-builder
+     * `update()`/`increment()` calls, which bypass Eloquent mass assignment
+     * entirely and are therefore unaffected by this list. Keeping them off
+     * $fillable is defense-in-depth against a future
+     * `GameSession::create()`/`$model->update()` call ever being fed
+     * client-controlled input directly.
+     */
     protected $fillable = [
         'player_id',
         'subject_id',
         'session_id',
         'mode',
-        'score',
         'total_questions',
-        'correct_answers',
         'time_taken',
-        'helpers_used',
         'answers',
         'started_at',
         'finished_at',
         'status',
         'is_completed',
         'current_question_index',
-        'total_score',
-        'helper_fifty_fifty',
-        'helper_ask_audience',
-        'helper_extra_time',
-        'helper_skip',
+        'question_started_at',
+        'question_extra_seconds',
         'completed_at',
     ];
 
@@ -36,11 +43,8 @@ class GameSession extends Model
         'started_at' => 'datetime',
         'finished_at' => 'datetime',
         'completed_at' => 'datetime',
+        'question_started_at' => 'datetime',
         'is_completed' => 'boolean',
-        'helper_fifty_fifty' => 'boolean',
-        'helper_ask_audience' => 'boolean',
-        'helper_extra_time' => 'boolean',
-        'helper_skip' => 'boolean',
     ];
 
     public function player()

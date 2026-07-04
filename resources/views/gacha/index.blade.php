@@ -67,10 +67,10 @@
 
             <!-- Draw Buttons -->
             <div class="flex flex-col sm:flex-row justify-center gap-4">
-                <button onclick="drawSingle()" id="btn-single" class="btn-game btn-primary-game btn-lg">
+                <button onclick="drawSingle()" id="btn-single" data-draw-url="{{ route('gacha.draw.single') }}" class="btn-game btn-primary-game btn-lg">
                     <i class="fas fa-star"></i> สุ่ม 1 ครั้ง
                 </button>
-                <button onclick="drawMultiple()" id="btn-multi" class="btn-game bg-gradient-to-r from-purple-500 to-pink-500 text-white btn-lg hover:from-purple-600 hover:to-pink-600">
+                <button onclick="drawMultiple()" id="btn-multi" data-draw-url="{{ route('gacha.draw.multiple') }}" class="btn-game bg-gradient-to-r from-purple-500 to-pink-500 text-white btn-lg hover:from-purple-600 hover:to-pink-600">
                     <i class="fas fa-layer-group"></i> สุ่ม 10 ครั้ง
                 </button>
             </div>
@@ -128,25 +128,22 @@
         50% { transform: scale(1.2) rotateY(90deg); opacity: 0.5; }
         100% { transform: scale(1) rotateY(0deg); opacity: 1; }
     }
-    
+
     @keyframes shine {
         0% { transform: translateX(-100%) rotate(45deg); }
         100% { transform: translateX(100%) rotate(45deg); }
     }
-    
-    @keyframes legendary-glow {
-        0%, 100% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.5), 0 0 40px rgba(245, 158, 11, 0.3); }
-        50% { box-shadow: 0 0 40px rgba(245, 158, 11, 0.8), 0 0 60px rgba(245, 158, 11, 0.5); }
-    }
-    
+
+    {{-- legendary-glow keyframe now shared globally via resources/css/animations.css --}}
+
     .card-reveal {
         animation: card-reveal 0.8s ease-out forwards;
     }
-    
+
     .card-item[data-rarity="legendary"] {
         animation: legendary-glow 2s ease-in-out infinite;
     }
-    
+
     .card-item[data-rarity="legendary"]::after {
         content: '';
         position: absolute;
@@ -157,7 +154,7 @@
         background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%);
         animation: shine 3s infinite;
     }
-    
+
     .line-clamp-3 {
         display: -webkit-box;
         -webkit-line-clamp: 3;
@@ -188,160 +185,6 @@
 </style>
 @endpush
 
-<script>
-const rarityColors = {
-    common: { bg: 'from-gray-400 to-gray-600', badge: 'bg-gray-500' },
-    rare: { bg: 'from-blue-400 to-blue-600', badge: 'bg-blue-500' },
-    epic: { bg: 'from-purple-400 to-purple-600', badge: 'bg-purple-500' },
-    legendary: { bg: 'from-yellow-400 to-orange-500', badge: 'bg-gradient-to-r from-yellow-400 to-orange-500' }
-};
-
-function showLoading() {
-    document.getElementById('gacha-initial').classList.add('hidden');
-    document.getElementById('gacha-result').classList.add('hidden');
-    document.getElementById('gacha-multi-result').classList.add('hidden');
-    document.getElementById('gacha-loading').classList.remove('hidden');
-    document.getElementById('btn-single').disabled = true;
-    document.getElementById('btn-multi').disabled = true;
-}
-
-function hideLoading() {
-    document.getElementById('gacha-loading').classList.add('hidden');
-    document.getElementById('btn-single').disabled = false;
-    document.getElementById('btn-multi').disabled = false;
-}
-
-function createCardElement(cardData, isNew, quantity, isMini = false) {
-    const colors = rarityColors[cardData.rarity] || rarityColors.common;
-    const modalPayload = JSON.stringify({
-        name: cardData.name,
-        description: cardData.description,
-        image_url: cardData.image_url,
-        rarity: cardData.rarity,
-        rarity_name: cardData.rarity_name,
-        owned: true,
-        quantity: quantity,
-        obtained_at: null
-    }).replace(/'/g, '&#39;');
-
-    const html = `
-        <div class="card-item cursor-pointer ${isMini ? 'card-mini opacity-0' : 'card-reveal'} rarity-card-${cardData.rarity} rounded-2xl overflow-hidden relative"
-             onclick='openCardModal(${modalPayload})'>
-            <div class="p-1 bg-gradient-to-br ${colors.bg}">
-                <div class="bg-white rounded-xl overflow-hidden">
-                    <div class="relative">
-                        <img class="w-full ${isMini ? 'h-32' : 'h-48'} object-cover" src="${cardData.image_url}" alt="${cardData.name}">
-                        <div class="absolute top-2 right-2">
-                            <span class="px-2 py-1 rounded-full text-xs font-bold text-white ${colors.badge}">
-                                ${cardData.rarity_name}
-                            </span>
-                        </div>
-                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3">
-                            <h3 class="text-white font-bold ${isMini ? 'text-sm' : 'text-lg'}">${cardData.name}</h3>
-                        </div>
-                    </div>
-                    ${!isMini ? `
-                    <div class="p-4">
-                        <p class="text-gray-600 text-sm line-clamp-3">${cardData.description}</p>
-                        <div class="mt-3 flex items-center justify-between">
-                            <span class="${isNew ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'} text-xs font-semibold px-2 py-1 rounded-full">
-                                ${isNew ? '🌟 ใหม่!' : '🔄 ซ้ำ'}
-                            </span>
-                            <span class="text-xs text-gray-500">x${quantity}</span>
-                        </div>
-                    </div>
-                    ` : `
-                    <div class="p-2">
-                        <div class="flex items-center justify-between">
-                            <span class="${isNew ? 'text-green-600' : 'text-blue-600'} text-xs font-semibold">
-                                ${isNew ? '🌟' : '🔄'}
-                            </span>
-                            <span class="text-xs text-gray-500">x${quantity}</span>
-                        </div>
-                    </div>
-                    `}
-                </div>
-            </div>
-        </div>
-    `;
-
-    return html;
-}
-
-async function drawSingle() {
-    showLoading();
-    
-    try {
-        const response = await fetch('{{ route("gacha.draw.single") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            }
-        });
-        
-        const data = await response.json();
-        
-        setTimeout(() => {
-            hideLoading();
-            
-            if (data.success) {
-                document.getElementById('card-container').innerHTML = createCardElement(data.card, data.is_new, data.quantity);
-                document.getElementById('gacha-result').classList.remove('hidden');
-            } else {
-                alert(data.message || 'เกิดข้อผิดพลาด');
-                document.getElementById('gacha-initial').classList.remove('hidden');
-            }
-        }, 1500);
-    } catch (error) {
-        hideLoading();
-        alert('เกิดข้อผิดพลาดในการเชื่อมต่อ');
-        document.getElementById('gacha-initial').classList.remove('hidden');
-    }
-}
-
-async function drawMultiple() {
-    showLoading();
-    
-    try {
-        const response = await fetch('{{ route("gacha.draw.multiple") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            },
-            body: JSON.stringify({ count: 10 })
-        });
-        
-        const data = await response.json();
-        
-        setTimeout(() => {
-            hideLoading();
-            
-            if (data.success) {
-                const container = document.getElementById('multi-cards-container');
-                container.innerHTML = data.results.map(result => 
-                    createCardElement(result.card, result.is_new, result.quantity, true)
-                ).join('');
-                document.getElementById('gacha-multi-result').classList.remove('hidden');
-                
-                // Trigger animation
-                setTimeout(() => {
-                    container.querySelectorAll('.card-mini').forEach(card => {
-                        card.classList.remove('opacity-0');
-                    });
-                }, 100);
-            } else {
-                alert(data.message || 'เกิดข้อผิดพลาด');
-                document.getElementById('gacha-initial').classList.remove('hidden');
-            }
-        }, 2000);
-    } catch (error) {
-        hideLoading();
-        alert('เกิดข้อผิดพลาดในการเชื่อมต่อ');
-        document.getElementById('gacha-initial').classList.remove('hidden');
-    }
-}
-</script>
+<script src="{{ asset('js/gacha.js') }}"></script>
 
 @include('cards._card_modal')

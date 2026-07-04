@@ -21,6 +21,20 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Deploying Monkey Island to production
+
+This repository is deployed to production. Before deploying (or when touching
+`.env`/server config), follow **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**, which
+covers:
+
+- Required `.env` overrides for production (`APP_ENV=production`, `APP_DEBUG=false`)
+- Rotating the weak default `DB_PASSWORD`
+- The `config:cache` / `route:cache` / `view:cache` deploy checklist
+- Enabling OPcache
+
+See also [docs/ANALYSIS.md](docs/ANALYSIS.md) for the full performance/security/
+refactor review this checklist is based on.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.

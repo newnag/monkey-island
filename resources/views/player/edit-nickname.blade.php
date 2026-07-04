@@ -19,7 +19,7 @@
 
         <!-- Edit Nickname Form -->
         <div class="card-game rounded-2xl p-6 sm:p-8 fade-in-up">
-            <form id="nickname-form" method="POST" action="{{ route('player.update-nickname') }}">
+            <form id="nickname-form" method="POST" action="{{ route('player.update-nickname') }}" data-original-nickname="{{ $player->nickname }}">
                 @csrf
                 <div class="space-y-6">
                     <div>
@@ -95,58 +95,6 @@
 </div>
 
 @push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('nickname-form');
-    const submitBtn = document.getElementById('submit-btn');
-    const nicknameInput = document.getElementById('nickname');
-    const charCount = document.getElementById('char-count');
-    const originalNickname = "{{ $player->nickname }}";
-
-    nicknameInput.focus();
-    nicknameInput.select();
-    charCount.textContent = nicknameInput.value.length;
-
-    nicknameInput.addEventListener('input', function() {
-        const length = this.value.length;
-        const newNickname = this.value.trim();
-        charCount.textContent = length;
-        
-        if (length > 0 && length <= 20 && newNickname !== originalNickname) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fas fa-save"></i> บันทึก';
-        } else if (newNickname === originalNickname) {
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fas fa-check"></i> ไม่มีการเปลี่ยนแปลง';
-        } else {
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fas fa-save"></i> บันทึก';
-        }
-        
-        charCount.className = length > 20 ? 'text-red-500 font-semibold' : (length > 0 ? 'text-indigo-500 font-semibold' : '');
-    });
-
-    form.addEventListener('submit', function(e) {
-        const nickname = nicknameInput.value.trim();
-        
-        if (!nickname || nickname.length > 20) {
-            e.preventDefault();
-            alert('กรุณาใส่ชื่อเล่นที่ถูกต้อง (1-20 ตัวอักษร)');
-            return;
-        }
-
-        if (nickname === originalNickname) {
-            e.preventDefault();
-            alert('ชื่อเล่นใหม่ต้องแตกต่างจากชื่อเดิม');
-            return;
-        }
-
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังบันทึก...';
-    });
-
-    nicknameInput.dispatchEvent(new Event('input'));
-});
-</script>
+<script src="{{ asset('js/nickname-edit.js') }}"></script>
 @endpush
 @endsection

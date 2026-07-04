@@ -117,7 +117,7 @@
                             </div>
                             <div class="text-right">
                                 <div class="text-sm font-bold text-green-600 dark:text-green-400">
-                                    {{ $game->score ?? 0 }} คะแนน
+                                    {{ $game->total_score ?? 0 }} คะแนน
                                 </div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">
                                     {{ $game->created_at->diffForHumans() }}

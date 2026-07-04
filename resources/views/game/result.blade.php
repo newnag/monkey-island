@@ -29,7 +29,7 @@
                     <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
                         <i class="fas fa-star text-xl"></i>
                     </div>
-                    <div class="text-4xl font-bold mb-1">{{ $gameSession->score }}</div>
+                    <div class="text-4xl font-bold mb-1">{{ $gameSession->total_score }}</div>
                     <div class="text-sm text-green-100">คะแนนรวม</div>
                 </div>
                 
@@ -46,7 +46,7 @@
                         <i class="fas fa-percentage text-xl"></i>
                     </div>
                     <div class="text-4xl font-bold mb-1">
-                        {{ $gameSession->current_question_index > 0 ? number_format(($gameSession->score / $gameSession->current_question_index) * 100, 1) : 0 }}%
+                        {{ $gameSession->current_question_index > 0 ? number_format(($gameSession->total_score / $gameSession->current_question_index) * 100, 1) : 0 }}%
                     </div>
                     <div class="text-sm text-purple-100">เปอร์เซ็นต์ถูกต้อง</div>
                 </div>
@@ -83,37 +83,42 @@
             </div>
 
             <!-- Helpers Used -->
+            @php
+                // `helpers_used` (JSON array of helper-type strings) replaced
+                // the 4 individual `helper_*` boolean columns in T4.6.
+                $usedHelpers = $gameSession->helpers_used ?? [];
+            @endphp
             <div class="bg-gray-50 rounded-2xl p-5">
                 <h3 class="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
                     <i class="fas fa-magic text-purple-500"></i>
                     ตัวช่วยที่ใช้
                 </h3>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl {{ $gameSession->helper_fifty_fifty ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-400' }}">
+                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl {{ in_array('fifty_fifty', $usedHelpers) ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-400' }}">
                         <i class="fas fa-divide text-sm"></i>
                         <span class="text-sm font-medium">50:50</span>
-                        @if($gameSession->helper_fifty_fifty)
+                        @if(in_array('fifty_fifty', $usedHelpers))
                             <i class="fas fa-check text-xs ml-auto"></i>
                         @endif
                     </div>
-                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl {{ $gameSession->helper_ask_audience ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-400' }}">
+                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl {{ in_array('ask_audience', $usedHelpers) ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-400' }}">
                         <i class="fas fa-users text-sm"></i>
                         <span class="text-sm font-medium">ถามผู้ชม</span>
-                        @if($gameSession->helper_ask_audience)
+                        @if(in_array('ask_audience', $usedHelpers))
                             <i class="fas fa-check text-xs ml-auto"></i>
                         @endif
                     </div>
-                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl {{ $gameSession->helper_extra_time ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-400' }}">
+                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl {{ in_array('extra_time', $usedHelpers) ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-400' }}">
                         <i class="fas fa-clock text-sm"></i>
                         <span class="text-sm font-medium">เพิ่มเวลา</span>
-                        @if($gameSession->helper_extra_time)
+                        @if(in_array('extra_time', $usedHelpers))
                             <i class="fas fa-check text-xs ml-auto"></i>
                         @endif
                     </div>
-                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl {{ $gameSession->helper_skip ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-400' }}">
+                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl {{ in_array('skip', $usedHelpers) ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-400' }}">
                         <i class="fas fa-forward text-sm"></i>
                         <span class="text-sm font-medium">ข้าม</span>
-                        @if($gameSession->helper_skip)
+                        @if(in_array('skip', $usedHelpers))
                             <i class="fas fa-check text-xs ml-auto"></i>
                         @endif
                     </div>
@@ -196,20 +201,8 @@
 
 @push('scripts')
 <script>
-function shareResult() {
-    if (navigator.share) {
-        navigator.share({
-            title: 'ผลคะแนนเกม Monkey Island',
-            text: `ฉันทำคะแนนได้ {{ $gameSession->score }} คะแนนจากการเล่นเกม Monkey Island!`,
-            url: window.location.origin
-        });
-    } else {
-        const text = `ฉันทำคะแนนได้ {{ $gameSession->score }} คะแนนจากการเล่นเกม Monkey Island! ${window.location.origin}`;
-        navigator.clipboard.writeText(text).then(() => {
-            alert('คัดลอกผลคะแนนแล้ว!');
-        });
-    }
-}
+    window.gameResultShareData = { score: {{ $gameSession->total_score }} };
 </script>
+<script src="{{ asset('js/game-result-share.js') }}"></script>
 @endpush
 @endsection

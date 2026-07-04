@@ -15,15 +15,21 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
+        $admin = User::factory()->create([
             'name' => 'Admin User',
             'email' => 'admin@monkeyisland.com',
         ]);
 
         $this->call([
+            RoleSeeder::class,
             SubjectSeeder::class,
             QuestionSeeder::class,
             CardSeeder::class,
         ]);
+
+        // assign role เฉพาะ local เพื่อความสะดวกตอน dev — บน production ต้อง assign เองผ่าน tinker (ดู docs/DEPLOYMENT.md §6)
+        if (app()->environment('local')) {
+            $admin->assignRole('admin');
+        }
     }
 }

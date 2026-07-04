@@ -95,7 +95,7 @@ class Card extends Model
      */
     public function getImageUrlAttribute()
     {
-        return asset('img/' . $this->image_path);
+        return asset('img/'.$this->image_path);
     }
 
     /**
@@ -104,13 +104,13 @@ class Card extends Model
     public static function gachaDraw()
     {
         $cards = self::all();
-        
+
         if ($cards->isEmpty()) {
             return null;
         }
 
         $totalWeight = $cards->sum('rarity_weight');
-        $random = rand(1, $totalWeight);
+        $random = random_int(1, $totalWeight);
         $currentWeight = 0;
 
         foreach ($cards as $card) {
@@ -132,6 +132,7 @@ class Card extends Model
         for ($i = 0; $i < $count; $i++) {
             $results[] = self::gachaDraw();
         }
+
         return collect($results);
     }
 }

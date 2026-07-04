@@ -84,41 +84,6 @@
 </div>
 
 @push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('nickname-form');
-    const submitBtn = document.getElementById('submit-btn');
-    const nicknameInput = document.getElementById('nickname');
-    const charCount = document.getElementById('char-count');
-
-    nicknameInput.focus();
-
-    nicknameInput.addEventListener('input', function() {
-        const length = this.value.length;
-        charCount.textContent = length;
-        
-        if (length > 0 && length <= 20) {
-            submitBtn.disabled = false;
-            charCount.className = 'text-indigo-500 font-semibold';
-        } else {
-            submitBtn.disabled = true;
-            charCount.className = length > 20 ? 'text-red-500 font-semibold' : '';
-        }
-    });
-
-    form.addEventListener('submit', function(e) {
-        const nickname = nicknameInput.value.trim();
-        
-        if (!nickname || nickname.length > 20) {
-            e.preventDefault();
-            alert('กรุณาใส่ชื่อเล่นที่ถูกต้อง (1-20 ตัวอักษร)');
-            return;
-        }
-
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังบันทึก...';
-    });
-});
-</script>
+<script src="{{ asset('js/nickname-setup.js') }}"></script>
 @endpush
 @endsection

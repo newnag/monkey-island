@@ -3,33 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\Card;
-use App\Models\Player;
 use App\Models\PlayerCard;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cookie;
 
 class GachaController extends Controller
 {
-    /**
-     * Get current player from player_code cookie
-     */
-    private function getCurrentPlayer()
-    {
-        $playerCode = Cookie::get('player_code');
-        if (!$playerCode) {
-            return null;
-        }
-        return Player::where('player_code', $playerCode)->first();
-    }
-
     /**
      * Show the gacha page
      */
     public function index(Request $request)
     {
-        $player = $this->getCurrentPlayer();
+        $player = $this->currentPlayer();
         $rarityInfo = Card::$rarityConfig;
-        
+
         return view('gacha.index', compact('player', 'rarityInfo'));
     }
 
@@ -38,21 +24,21 @@ class GachaController extends Controller
      */
     public function drawSingle(Request $request)
     {
-        $player = $this->getCurrentPlayer();
-        
-        if (!$player) {
+        $player = $this->currentPlayer();
+
+        if (! $player) {
             return response()->json([
                 'success' => false,
-                'message' => 'กรุณาเข้าสู่ระบบก่อนสุ่มการ์ด'
+                'message' => 'กรุณาเข้าสู่ระบบก่อนสุ่มการ์ด',
             ], 401);
         }
 
         $card = Card::gachaDraw();
-        
-        if (!$card) {
+
+        if (! $card) {
             return response()->json([
                 'success' => false,
-                'message' => 'ยังไม่มีการ์ดในระบบ'
+                'message' => 'ยังไม่มีการ์ดในระบบ',
             ], 404);
         }
 
@@ -83,12 +69,12 @@ class GachaController extends Controller
      */
     public function drawMultiple(Request $request)
     {
-        $player = $this->getCurrentPlayer();
-        
-        if (!$player) {
+        $player = $this->currentPlayer();
+
+        if (! $player) {
             return response()->json([
                 'success' => false,
-                'message' => 'กรุณาเข้าสู่ระบบก่อนสุ่มการ์ด'
+                'message' => 'กรุณาเข้าสู่ระบบก่อนสุ่มการ์ด',
             ], 401);
         }
 
@@ -96,11 +82,11 @@ class GachaController extends Controller
         $count = min(max($count, 1), 10); // Limit to 1-10 draws
 
         $cards = Card::gachaDrawMultiple($count);
-        
+
         if ($cards->isEmpty() || $cards->first() === null) {
             return response()->json([
                 'success' => false,
-                'message' => 'ยังไม่มีการ์ดในระบบ'
+                'message' => 'ยังไม่มีการ์ดในระบบ',
             ], 404);
         }
 

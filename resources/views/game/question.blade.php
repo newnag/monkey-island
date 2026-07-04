@@ -168,14 +168,43 @@
 </style>
 @endpush
 
+@php
+    // Client-safe initial state for the Alpine `gameQuestion()` component below.
+    // Correctness/scoring is never included here — only the JSON responses from
+    // POST /game/submit-answer and POST /game/use-helper ever reveal that.
+    $initialGameData = [
+        'sessionId' => $sessionId,
+        'csrfToken' => csrf_token(),
+        'mode' => $mode,
+        'totalQuestions' => $totalQuestions,
+        'currentQuestionNumber' => $currentQuestionIndex + 1,
+        'timeLimit' => $timeLimit,
+        'score' => $session->total_score ?? 0,
+        'helpersUsed' => $helpersUsed,
+        'storageBaseUrl' => rtrim(Storage::url(''), '/'),
+        'question' => [
+            'id' => $question->id,
+            'question_text' => $question->question_text,
+            'option_a' => $question->option_a,
+            'option_b' => $question->option_b,
+            'option_c' => $question->option_c,
+            'option_d' => $question->option_d,
+            'image_path' => $question->image_path,
+            'difficulty' => $question->difficulty ?? null,
+            'subject_name' => $question->subject_name ?? null,
+        ],
+    ];
+@endphp
+
 @section('content')
-<div id="game-container" class="min-h-screen px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
+<div id="game-root" x-data="gameQuestion(@js($initialGameData))">
+    <div id="game-container" class="min-h-screen px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
     <div class="max-w-4xl mx-auto">
-        
+
         <!-- Game Header Card -->
         <div class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-5 mb-4 sm:mb-6 animate-slide-up">
             <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
-                
+
                 <!-- Left: Progress Info -->
                 <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-5 w-full sm:w-auto">
                     <!-- Question Number -->
@@ -185,21 +214,21 @@
                                 <circle class="text-gray-200" stroke="currentColor" stroke-width="4" fill="none" r="26" cx="30" cy="30"/>
                                 <circle class="progress-ring-circle text-indigo-500" stroke="currentColor" stroke-width="4" fill="none" r="26" cx="30" cy="30"
                                         stroke-dasharray="{{ 2 * 3.14159 * 26 }}"
-                                        stroke-dashoffset="{{ 2 * 3.14159 * 26 * (1 - (($currentQuestionIndex + 1) / $totalQuestions)) }}"
+                                        :stroke-dashoffset="ringOffset"
                                         stroke-linecap="round"/>
                             </svg>
                             <div class="absolute inset-0 flex items-center justify-center">
-                                <span class="text-sm sm:text-base font-bold text-indigo-600" id="current-question">{{ $currentQuestionIndex + 1 }}</span>
+                                <span class="text-sm sm:text-base font-bold text-indigo-600" id="current-question" x-text="currentQuestionNumber">{{ $currentQuestionIndex + 1 }}</span>
                             </div>
                         </div>
                         <div class="text-center sm:text-left">
                             <div class="text-xs sm:text-sm text-gray-500 font-medium">คำถามที่</div>
                             <div class="text-base sm:text-lg font-bold text-gray-800">
-                                <span id="current-question-display">{{ $currentQuestionIndex + 1 }}</span>/<span class="text-gray-400">{{ $totalQuestions }}</span>
+                                <span id="current-question-display" x-text="currentQuestionNumber">{{ $currentQuestionIndex + 1 }}</span>/<span class="text-gray-400" x-text="totalQuestions">{{ $totalQuestions }}</span>
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Score Badge -->
                     <div class="flex items-center gap-2 bg-gradient-to-r from-amber-50 to-yellow-50 px-4 py-2 rounded-xl border border-amber-200">
                         <div class="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
@@ -207,35 +236,36 @@
                         </div>
                         <div>
                             <div class="text-xs text-amber-600 font-medium">คะแนน</div>
-                            <div class="text-lg sm:text-xl font-bold text-amber-700" id="current-score">{{ $session->total_score ?? 0 }}</div>
+                            <div class="text-lg sm:text-xl font-bold text-amber-700" id="current-score" x-text="score">{{ $session->total_score ?? 0 }}</div>
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Right: Timer -->
                 <div class="timer-container">
-                    <div id="timer" class="timer-bg flex items-center gap-3 px-5 py-3 rounded-2xl border-2 border-orange-200 shadow-md transition-all duration-300">
+                    <div id="timer" class="timer-bg flex items-center gap-3 px-5 py-3 rounded-2xl border-2 border-orange-200 shadow-md transition-all duration-300"
+                         :class="{ 'timer-warning timer-danger': timeLeft <= 10 }">
                         <div class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-orange-400 to-red-500 rounded-xl flex items-center justify-center shadow-lg">
                             <i class="fas fa-clock text-white text-lg sm:text-xl"></i>
                         </div>
                         <div class="text-center">
                             <div class="text-xs text-orange-600 font-medium">เวลา</div>
-                            <div class="text-2xl sm:text-3xl font-bold text-orange-700 tabular-nums" id="time-left">{{ $timeLimit }}</div>
+                            <div class="text-2xl sm:text-3xl font-bold text-orange-700 tabular-nums" :class="{ 'text-red-600': timeLeft <= 10 }" id="time-left" x-text="timeLeft">{{ $timeLimit }}</div>
                         </div>
                     </div>
                 </div>
             </div>
-            
+
             <!-- Progress Bar -->
             <div class="mt-4 sm:mt-5">
                 <div class="flex justify-between items-center mb-2">
                     <span class="text-xs sm:text-sm text-gray-500">ความคืบหน้า</span>
-                    <span class="text-xs sm:text-sm font-semibold text-indigo-600">{{ round((($currentQuestionIndex + 1) / $totalQuestions) * 100) }}%</span>
+                    <span class="text-xs sm:text-sm font-semibold text-indigo-600" x-text="progressPercent + '%'">{{ round((($currentQuestionIndex + 1) / $totalQuestions) * 100) }}%</span>
                 </div>
                 <div class="w-full bg-gray-200 rounded-full h-2 sm:h-2.5 overflow-hidden">
-                    <div id="progress-bar" 
+                    <div id="progress-bar"
                          class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-700 ease-out"
-                         style="width: {{ (($currentQuestionIndex + 1) / $totalQuestions) * 100 }}%">
+                         :style="`width: ${progressPercent}%`">
                     </div>
                 </div>
             </div>
@@ -244,36 +274,40 @@
         <!-- Game Helpers -->
         <div class="grid grid-cols-4 gap-2 sm:gap-3 lg:gap-4 mb-4 sm:mb-6 animate-slide-up" style="animation-delay: 0.1s">
             <!-- 50:50 Helper -->
-            <button id="helper-fifty-fifty" 
-                    class="helper-card flex flex-col items-center justify-center p-2 sm:p-3 lg:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-lg" 
-                    data-helper="fifty_fifty" {{ $helpersUsed['fifty_fifty'] ? 'disabled' : '' }}>
+            <button id="helper-fifty-fifty" type="button"
+                    class="helper-card flex flex-col items-center justify-center p-2 sm:p-3 lg:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-lg"
+                    data-helper="fifty_fifty" :disabled="helpersUsed.fifty_fifty || interactionLocked"
+                    @click="useHelper('fifty_fifty')">
                 <i class="fas fa-divide helper-icon text-xl sm:text-2xl lg:text-3xl mb-1 sm:mb-2 drop-shadow-md"></i>
                 <div class="text-[10px] sm:text-xs lg:text-sm font-bold text-center leading-tight">50:50</div>
                 <div class="hidden sm:block text-[10px] lg:text-xs opacity-80 mt-0.5">ลดตัวเลือก</div>
             </button>
 
             <!-- Ask Audience Helper -->
-            <button id="helper-audience" 
-                    class="helper-card flex flex-col items-center justify-center p-2 sm:p-3 lg:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-400 to-blue-600 text-white shadow-lg" 
-                    data-helper="ask_audience" {{ $helpersUsed['ask_audience'] ? 'disabled' : '' }}>
+            <button id="helper-audience" type="button"
+                    class="helper-card flex flex-col items-center justify-center p-2 sm:p-3 lg:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-400 to-blue-600 text-white shadow-lg"
+                    data-helper="ask_audience" :disabled="helpersUsed.ask_audience || interactionLocked"
+                    @click="useHelper('ask_audience')">
                 <i class="fas fa-users helper-icon text-xl sm:text-2xl lg:text-3xl mb-1 sm:mb-2 drop-shadow-md"></i>
                 <div class="text-[10px] sm:text-xs lg:text-sm font-bold text-center leading-tight">ถามผู้ชม</div>
                 <div class="hidden sm:block text-[10px] lg:text-xs opacity-80 mt-0.5">สถิติ</div>
             </button>
 
             <!-- Extra Time Helper -->
-            <button id="helper-extra-time" 
-                    class="helper-card flex flex-col items-center justify-center p-2 sm:p-3 lg:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg" 
-                    data-helper="extra_time" {{ $helpersUsed['extra_time'] ? 'disabled' : '' }}>
+            <button id="helper-extra-time" type="button"
+                    class="helper-card flex flex-col items-center justify-center p-2 sm:p-3 lg:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg"
+                    data-helper="extra_time" :disabled="helpersUsed.extra_time || interactionLocked"
+                    @click="useHelper('extra_time')">
                 <i class="fas fa-hourglass-half helper-icon text-xl sm:text-2xl lg:text-3xl mb-1 sm:mb-2 drop-shadow-md"></i>
                 <div class="text-[10px] sm:text-xs lg:text-sm font-bold text-center leading-tight">+30 วิ</div>
                 <div class="hidden sm:block text-[10px] lg:text-xs opacity-80 mt-0.5">เพิ่มเวลา</div>
             </button>
 
             <!-- Skip Helper -->
-            <button id="helper-skip" 
-                    class="helper-card flex flex-col items-center justify-center p-2 sm:p-3 lg:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-purple-400 to-purple-600 text-white shadow-lg" 
-                    data-helper="skip" {{ $helpersUsed['skip'] ? 'disabled' : '' }}>
+            <button id="helper-skip" type="button"
+                    class="helper-card flex flex-col items-center justify-center p-2 sm:p-3 lg:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-purple-400 to-purple-600 text-white shadow-lg"
+                    data-helper="skip" :disabled="helpersUsed.skip || interactionLocked"
+                    @click="useHelper('skip')">
                 <i class="fas fa-forward helper-icon text-xl sm:text-2xl lg:text-3xl mb-1 sm:mb-2 drop-shadow-md"></i>
                 <div class="text-[10px] sm:text-xs lg:text-sm font-bold text-center leading-tight">ข้าม</div>
                 <div class="hidden sm:block text-[10px] lg:text-xs opacity-80 mt-0.5">Skip</div>
@@ -289,93 +323,80 @@
                         <i class="fas fa-question text-white text-lg sm:text-xl"></i>
                     </div>
                     <div class="flex-1">
-                        <h2 class="question-text text-lg sm:text-xl lg:text-2xl font-bold text-white leading-relaxed">
+                        <h2 class="question-text text-lg sm:text-xl lg:text-2xl font-bold text-white leading-relaxed" x-text="question.question_text">
                             {{ $question->question_text }}
                         </h2>
                     </div>
                 </div>
             </div>
-            
+
             <!-- Question Image -->
-            @if($question->image_path)
-            <div class="px-4 sm:px-6 pt-4 sm:pt-6">
+            <div class="px-4 sm:px-6 pt-4 sm:pt-6" x-show="imageUrl" x-cloak>
                 <div class="relative rounded-xl overflow-hidden shadow-lg bg-gray-100">
-                    <img src="{{ Storage::url($question->image_path) }}" alt="Question Image" 
+                    <img :src="imageUrl" alt="Question Image"
                          class="w-full h-auto max-h-48 sm:max-h-64 object-contain mx-auto">
                 </div>
             </div>
-            @endif
 
             <!-- Answer Options -->
             <div class="p-4 sm:p-6 space-y-3 sm:space-y-4">
-                @foreach(['option_a', 'option_b', 'option_c', 'option_d'] as $index => $option)
-                @if($question->$option)
-                <button class="option-card answer-option w-full text-left p-3 sm:p-4 lg:p-5 rounded-xl sm:rounded-2xl border-2 border-gray-200 
-                              bg-white hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 group"
-                        data-answer="{{ $option }}" data-index="{{ $index }}">
-                    <div class="flex items-center gap-3 sm:gap-4">
-                        <div class="option-badge flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-gray-100 to-gray-200 
-                                    flex items-center justify-center font-bold text-gray-600 text-base sm:text-lg
-                                    group-hover:from-indigo-100 group-hover:to-indigo-200 group-hover:text-indigo-600 transition-all duration-300">
-                            {{ chr(65 + $index) }}
+                <template x-for="opt in visibleOptions" :key="opt.key">
+                    <button type="button" class="option-card answer-option w-full text-left p-3 sm:p-4 lg:p-5 rounded-xl sm:rounded-2xl border-2 border-gray-200
+                                  bg-white hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 group"
+                            :class="optionClasses(opt.key)"
+                            :disabled="hiddenOptions.includes(opt.key) || interactionLocked"
+                            :data-answer="opt.key" :data-index="opt.index"
+                            @click="selectAnswer(opt.key)">
+                        <div class="flex items-center gap-3 sm:gap-4">
+                            <div class="option-badge flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-gray-100 to-gray-200
+                                        flex items-center justify-center font-bold text-gray-600 text-base sm:text-lg
+                                        group-hover:from-indigo-100 group-hover:to-indigo-200 group-hover:text-indigo-600 transition-all duration-300"
+                                 x-text="optionLetter(opt.key)">
+                            </div>
+                            <div class="option-text flex-1 text-base sm:text-lg text-gray-700 group-hover:text-gray-900 transition-colors" x-text="opt.text">
+                            </div>
+                            <div class="flex-shrink-0 w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 border-gray-200
+                                        group-hover:border-indigo-400 transition-colors flex items-center justify-center">
+                                <i class="fas fa-check text-transparent group-hover:text-indigo-300 text-xs sm:text-sm transition-colors"></i>
+                            </div>
                         </div>
-                        <div class="option-text flex-1 text-base sm:text-lg text-gray-700 group-hover:text-gray-900 transition-colors">
-                            {{ $question->$option }}
-                        </div>
-                        <div class="flex-shrink-0 w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 border-gray-200 
-                                    group-hover:border-indigo-400 transition-colors flex items-center justify-center">
-                            <i class="fas fa-check text-transparent group-hover:text-indigo-300 text-xs sm:text-sm transition-colors"></i>
-                        </div>
-                    </div>
-                </button>
-                @endif
-                @endforeach
+                    </button>
+                </template>
             </div>
         </div>
 
         <!-- Action Buttons -->
         <div class="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 animate-slide-up" style="animation-delay: 0.3s">
-            <button id="submit-answer" 
-                    class="flex-1 sm:flex-none order-1 sm:order-1 inline-flex items-center justify-center gap-2 sm:gap-3 
-                           bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 
-                           text-white font-bold py-4 sm:py-4 px-6 sm:px-10 rounded-xl sm:rounded-2xl shadow-lg 
-                           hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 
-                           disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:hover:shadow-lg" 
-                    disabled>
-                <i class="fas fa-paper-plane text-lg sm:text-xl"></i>
-                <span class="text-base sm:text-lg">ตอบคำถาม</span>
+            <button id="submit-answer" type="button"
+                    class="flex-1 sm:flex-none order-1 sm:order-1 inline-flex items-center justify-center gap-2 sm:gap-3
+                           bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700
+                           text-white font-bold py-4 sm:py-4 px-6 sm:px-10 rounded-xl sm:rounded-2xl shadow-lg
+                           hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300
+                           disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:hover:shadow-lg"
+                    :disabled="!selectedAnswer || interactionLocked"
+                    @click="submitAnswer()">
+                <i class="fas fa-spinner fa-spin text-lg sm:text-xl" x-show="submitting" x-cloak></i>
+                <i class="fas fa-paper-plane text-lg sm:text-xl" x-show="!submitting"></i>
+                <span class="text-base sm:text-lg" x-text="submitting ? 'กำลังตรวจสอบ...' : 'ตอบคำถาม'">ตอบคำถาม</span>
             </button>
-            
-            <button id="quit-game" 
-                    class="order-2 sm:order-2 inline-flex items-center justify-center gap-2 
-                           bg-white hover:bg-red-50 text-red-500 hover:text-red-600 font-semibold 
+
+            <button id="quit-game" type="button"
+                    class="order-2 sm:order-2 inline-flex items-center justify-center gap-2
+                           bg-white hover:bg-red-50 text-red-500 hover:text-red-600 font-semibold
                            py-3 sm:py-4 px-5 sm:px-6 rounded-xl sm:rounded-2xl border-2 border-red-200 hover:border-red-300
-                           shadow-md hover:shadow-lg transition-all duration-300">
+                           shadow-md hover:shadow-lg transition-all duration-300"
+                    @click="document.getElementById('quit-confirm-modal') ? document.getElementById('quit-confirm-modal').showModal() : (confirm('คุณต้องการออกจากเกมหรือไม่?') && quitGame())">
                 <i class="fas fa-sign-out-alt"></i>
                 <span class="text-sm sm:text-base">ออกจากเกม</span>
             </button>
         </div>
-        
+
     </div>
+    </div>
+
+    <!-- Helper Modals -->
+    @include('game.partials.helper-modals')
 </div>
-
-<!-- Helper Modals -->
-@include('game.partials.helper-modals')
-
-<!-- Game Data -->
-<script>
-    window.gameData = {
-        sessionId: '{{ $sessionId }}',
-        questionId: {{ $question->id }},
-        correctAnswer: 'option_{{ $question->shuffled_correct_answer }}',
-        currentQuestionIndex: {{ $currentQuestionIndex }},
-        totalQuestions: {{ $totalQuestions }},
-        timeLimit: {{ $timeLimit }},
-        helpersUsed: @json($helpersUsed),
-        mode: '{{ $mode }}',
-        csrfToken: '{{ csrf_token() }}'
-    };
-</script>
 
 @push('scripts')
 <script src="{{ asset('js/game-question.js') }}"></script>

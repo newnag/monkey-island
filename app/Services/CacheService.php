@@ -12,13 +12,16 @@ class CacheService
      * Cache keys
      */
     const SUBJECTS_ACTIVE = 'subjects.active';
+
     const SUBJECTS_ALL = 'subjects.all';
+
     const LEADERBOARD_PREFIX = 'leaderboard';
 
     /**
      * Cache TTL (in seconds)
      */
     const TTL_SUBJECTS = 3600; // 1 hour
+
     const TTL_LEADERBOARD = 300; // 5 minutes
 
     /**
@@ -27,9 +30,10 @@ class CacheService
     public static function getActiveSubjects()
     {
         return Cache::remember(self::SUBJECTS_ACTIVE, self::TTL_SUBJECTS, function () {
+            // whereHas แทน having เพราะ SQLite ไม่รองรับ HAVING บน alias โดยไม่มี GROUP BY
             return Subject::active()
                 ->withCount('questions')
-                ->having('questions_count', '>', 0)
+                ->whereHas('questions')
                 ->get();
         });
     }
@@ -49,7 +53,7 @@ class CacheService
      */
     public static function getLeaderboard($mode = 'ranking', $subjectId = null, $limit = 100)
     {
-        $key = self::LEADERBOARD_PREFIX . ".{$mode}." . ($subjectId ?? 'all') . ".{$limit}";
+        $key = self::LEADERBOARD_PREFIX.".{$mode}.".($subjectId ?? 'all').".{$limit}";
 
         return Cache::remember($key, self::TTL_LEADERBOARD, function () use ($mode, $subjectId, $limit) {
             $query = Leaderboard::with(['player', 'subject'])
@@ -80,15 +84,15 @@ class CacheService
     public static function clearLeaderboardCache($mode = null, $subjectId = null)
     {
         if ($mode && $subjectId) {
-            Cache::forget(self::LEADERBOARD_PREFIX . ".{$mode}.{$subjectId}.100");
+            Cache::forget(self::LEADERBOARD_PREFIX.".{$mode}.{$subjectId}.100");
         } elseif ($mode) {
             // Clear all leaderboard cache for this mode
-            Cache::forget(self::LEADERBOARD_PREFIX . ".{$mode}.all.100");
+            Cache::forget(self::LEADERBOARD_PREFIX.".{$mode}.all.100");
         } else {
             // Clear all leaderboard cache (expensive but rare operation)
             $modes = ['ranking', 'single', 'mixed', 'fun'];
             foreach ($modes as $m) {
-                Cache::forget(self::LEADERBOARD_PREFIX . ".{$m}.all.100");
+                Cache::forget(self::LEADERBOARD_PREFIX.".{$m}.all.100");
             }
         }
     }

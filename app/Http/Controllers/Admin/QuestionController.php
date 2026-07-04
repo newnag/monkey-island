@@ -192,7 +192,10 @@ class QuestionController extends Controller
     public function import(Request $request)
     {
         $request->validate([
-            'file' => 'required|mimes:xlsx,xls,csv',
+            // max is in kilobytes — caps the upload at 5MB to avoid
+            // unbounded memory/time usage parsing an arbitrarily large
+            // spreadsheet (Excel import loads the whole file into memory).
+            'file' => 'required|file|mimes:xlsx,xls,csv|max:5120',
             'subject_id' => 'required|exists:subjects,id',
         ]);
 

@@ -1,3 +1,13 @@
+/* Shared game theme, glassmorphism, and animation keyframes (T4.7) — see
+   resources/css/animations.css for details on what was extracted from where. */
+@import './animations.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Alpine.js: hide elements until Alpine has initialized to avoid a flash of
+   un-styled/incorrect content (e.g. the submit spinner icon, question image). */
+[x-cloak] {
+    display: none !important;
+}

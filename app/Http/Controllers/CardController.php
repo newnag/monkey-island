@@ -3,24 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Card;
-use App\Models\Player;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cookie;
 
 class CardController extends Controller
 {
-    /**
-     * Get current player from player_code cookie
-     */
-    private function getCurrentPlayer()
-    {
-        $playerCode = Cookie::get('player_code');
-        if (!$playerCode) {
-            return null;
-        }
-        return Player::where('player_code', $playerCode)->first();
-    }
-
     /**
      * Show all cards (card encyclopedia/catalog)
      */
@@ -30,7 +16,7 @@ class CardController extends Controller
             ->orderBy('name')
             ->get();
 
-        $player = $this->getCurrentPlayer();
+        $player = $this->currentPlayer();
         $ownedCardIds = [];
         if ($player) {
             $ownedCardIds = $player->cards()->pluck('cards.id')->toArray();
@@ -51,9 +37,9 @@ class CardController extends Controller
      */
     public function collection(Request $request)
     {
-        $player = $this->getCurrentPlayer();
-        
-        if (!$player) {
+        $player = $this->currentPlayer();
+
+        if (! $player) {
             return redirect()->route('gacha.index')
                 ->with('error', 'กรุณาเข้าสู่ระบบก่อนดูคอลเลกชัน');
         }
@@ -74,10 +60,10 @@ class CardController extends Controller
      */
     public function show(Card $card, Request $request)
     {
-        $player = $this->getCurrentPlayer();
+        $player = $this->currentPlayer();
         $owned = false;
         $quantity = 0;
-        
+
         if ($player) {
             $playerCard = $player->playerCards()->where('card_id', $card->id)->first();
             if ($playerCard) {
@@ -94,12 +80,12 @@ class CardController extends Controller
      */
     public function stats(Request $request)
     {
-        $player = $this->getCurrentPlayer();
-        
-        if (!$player) {
+        $player = $this->currentPlayer();
+
+        if (! $player) {
             return response()->json([
                 'success' => false,
-                'message' => 'ไม่พบข้อมูลผู้เล่น'
+                'message' => 'ไม่พบข้อมูลผู้เล่น',
             ], 401);
         }
 

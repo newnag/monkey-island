@@ -190,22 +190,13 @@
 
 @push('styles')
 <style>
-    .line-clamp-2 {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
+    {{-- .line-clamp-2 and the legendary-glow keyframe now shared globally via
+         resources/css/animations.css (were byte-identical here). --}}
 
     /* Rarity card borders */
     .rarity-card-common    { border: 2px solid #9ca3af; box-shadow: 0 4px 20px rgba(156,163,175,0.3); }
     .rarity-card-rare      { border: 2px solid #60a5fa; box-shadow: 0 4px 20px rgba(96,165,250,0.4); }
     .rarity-card-epic      { border: 2px solid #c084fc; box-shadow: 0 4px 20px rgba(192,132,252,0.5); }
     .rarity-card-legendary { border: 2px solid #fbbf24; box-shadow: 0 4px 20px rgba(251,191,36,0.6), 0 0 40px rgba(249,115,22,0.3); animation: legendary-glow 2s ease-in-out infinite; }
-
-    @keyframes legendary-glow {
-        0%, 100% { box-shadow: 0 0 20px rgba(245,158,11,0.5), 0 0 40px rgba(245,158,11,0.3); }
-        50%       { box-shadow: 0 0 40px rgba(245,158,11,0.8), 0 0 60px rgba(245,158,11,0.5); }
-    }
 </style>
 @endpush
