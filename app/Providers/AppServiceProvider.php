@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -80,6 +81,37 @@ class AppServiceProvider extends ServiceProvider
         // per-session budget shape as the other game endpoints.
         RateLimiter::for('game-quit', function (Request $request) {
             return Limit::perMinute(30)->by($request->ip().'|'.$request->input('session_id', 'none'));
+        });
+
+        $this->configureAuthRateLimiting();
+    }
+
+    /**
+     * Named rate limiters for the Breeze admin/user auth flow (registration
+     * and password reset). Login already has its own per-email+IP 5/min
+     * limiter baked into App\Http\Requests\Auth\LoginRequest — these cover
+     * the endpoints that had none. Limits are deliberately tight since none
+     * of these are actions a legitimate user performs often: real signups
+     * and reset requests happen at most a handful of times per hour, so a
+     * generous-looking hourly cap still stops scripted registration/email-
+     * bombing abuse without inconveniencing anyone real.
+     */
+    private function configureAuthRateLimiting(): void
+    {
+        RateLimiter::for('auth-register', function (Request $request) {
+            return Limit::perHour(5)->by($request->ip());
+        });
+
+        // Keyed by IP+email (not IP alone) so one abusive requester can't
+        // exhaust the limit for every email address behind the same IP, and
+        // one attacker can't email-bomb a single victim by rotating IPs
+        // without also guessing many different (used) email addresses.
+        RateLimiter::for('auth-forgot-password', function (Request $request) {
+            return Limit::perHour(3)->by($request->ip().'|'.Str::lower((string) $request->input('email')));
+        });
+
+        RateLimiter::for('auth-reset-password', function (Request $request) {
+            return Limit::perHour(10)->by($request->ip().'|'.Str::lower((string) $request->input('email')));
         });
     }
 

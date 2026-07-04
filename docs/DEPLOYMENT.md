@@ -270,3 +270,83 @@ plain-text เดิม (ถ้ายังมีหลงเหลือ) จ�
   ต่างจากบทเรียนใน `2025_08_29_140352_make_subject_id_nullable_in_leaderboards_table.php`
 - ตามด้วย `php artisan config:cache` ตามปกติ (ไม่มี config ใหม่ที่เกี่ยวข้องกับ
   migration นี้โดยเฉพาะ)
+
+## 11. Registration hardening (auth ฝั่ง admin/user)
+
+บัญชี user (Breeze) ในโปรเจคนี้มีไว้สำหรับ **admin เป็นหลัก** ไม่ใช่ผู้เล่น
+(ผู้เล่นใช้ cookie-based `player_code` ไม่มี login — ดู `App\Models\Player`)
+จึงไม่จำเป็นต้องเปิดสมัครสมาชิกสาธารณะทิ้งไว้ตลอดบน production และ
+**ไม่ได้เปิดใช้ `MustVerifyEmail`** ในโปรเจคนี้ (เป็นการตัดสินใจโดยตั้งใจ — อย่า
+uncomment ใน `App\Models\User`) มาตรการด้านล่างจึงเน้นกัน bot/spam ที่ระดับฟอร์ม
+และ rate limit แทน ไม่ใช่การยืนยันตัวตนทางอีเมล
+
+**1) ปิดการสมัครสมาชิกถาวรบน production (แนะนำ):**
+
+ตั้งค่า `.env` บน production หลังสร้างบัญชี admin ที่ต้องการครบแล้ว:
+
+```
+REGISTRATION_ENABLED=false
+```
+
+`config/auth_registration.php` อ่านค่านี้ — เมื่อปิด ทั้ง `GET /register` และ
+`POST /register` จะ redirect ไปหน้า `login` พร้อมข้อความแจ้งเตือน (ไม่ใช่ 404/500
+ที่อาจดูเหมือน bug) ผ่าน `App\Http\Middleware\EnsureRegistrationIsEnabled` —
+ถ้าต้องสร้างบัญชี admin เพิ่มทีหลัง เปิดชั่วคราวแล้วปิดกลับได้ทุกเมื่อโดยไม่ต้อง
+deploy โค้ดใหม่ (แค่แก้ `.env` + `php artisan config:cache`)
+
+**2) Rate limiting (`RateLimiter::for()` ใน `AppServiceProvider`):**
+
+| Route | Limiter | ขีดจำกัด | Key |
+|---|---|---|---|
+| `POST /register` | `auth-register` | 5 ครั้ง/ชั่วโมง | IP |
+| `POST /forgot-password` | `auth-forgot-password` | 3 ครั้ง/ชั่วโมง | IP + email |
+| `POST /reset-password` | `auth-reset-password` | 10 ครั้ง/ชั่วโมง | IP + email |
+| `POST /login` | (Breeze default, ไม่ได้แก้) | 5 ครั้ง/นาที | email + IP |
+
+การสมัครสมาชิก/ขอ reset password จริงไม่ทำบ่อยกว่านี้อยู่แล้ว ค่าเหล่านี้จึงกัน
+สคริปต์ยิงซ้ำ (registration spam / email bombing) ได้โดยไม่กระทบผู้ใช้จริง เกิน
+limit จะได้ HTTP 429
+
+**3) Honeypot + time-trap ที่ฟอร์ม `/register` (ไม่มี external service/key):**
+
+`<x-honeypot />` (`resources/views/components/honeypot.blade.php`) render
+สองฟิลด์ที่ซ่อนไว้ในฟอร์ม, ตรวจฝั่ง server โดย middleware `human`
+(`App\Http\Middleware\VerifyHumanSubmission`):
+
+- **Decoy field** (ชื่อ field มาจาก `config('honeypot.field_name')`, ค่าเริ่มต้น
+  `website`) — ซ่อนด้วย absolute off-screen positioning (ไม่ใช่
+  `display:none` ตรงๆ ที่ bot ฉลาดบางตัวตรวจจับได้) บวก `aria-hidden`,
+  `tabindex="-1"`, `autocomplete="off"` — มนุษย์จริงจะไม่เห็น/ไม่กรอก ถ้ามีค่า
+  = bot
+- **Time trap** — timestamp ตอน render ฟอร์ม เข้ารหัสด้วย Laravel encrypter
+  (`encrypt()`/`decrypt()`, ใช้ `APP_KEY`) ถ้า submit เร็วกว่า
+  `config('honeypot.min_seconds')` วินาที (ค่าเริ่มต้น 3 วินาที) หรือ field
+  หาย/ถอดรหัสไม่ได้ = bot
+
+ถ้าเข้าเงื่อนไข bot อย่างใดอย่างหนึ่ง จะ **redirect กลับเงียบๆ** (ไม่มี validation
+error, ไม่สร้าง user) เพื่อไม่บอกใบ้ bot ว่าเช็กอะไรอยู่ กลไกนี้เป็น middleware
+alias ทั่วไป (`->middleware('human')`) เอาไปใช้กับฟอร์มสาธารณะอื่นได้ (เช่น ถ้ามี
+ฟอร์ม contact ในอนาคต) โดยไม่ต้องเขียนใหม่ — ดู
+`App\Http\Middleware\VerifyHumanSubmission` และ `config/honeypot.php`
+
+**4) Optional upgrade — CAPTCHA จริง:** กลไกข้างต้นไม่ต้องใช้ external service/API
+key ใดๆ เหมาะกับสเกลปัจจุบัน ถ้าต้องการป้องกัน bot ที่ซับซ้อนกว่านี้ (เช่น
+headless browser ที่จำลอง delay/กรอกฟอร์มแนบเนียน) แนะนำเพิ่ม
+[Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) (ฟรี, ไม่มี
+tracking แบบ reCAPTCHA) — ต้องสมัคร site key/secret key เองแล้วเพิ่ม widget ใน
+`register.blade.php` + ตรวจ token ฝั่ง server ก่อน `store()` — ยังไม่ทำในรอบนี้
+เพราะยังไม่มี key และ scope งานนี้ตั้งใจให้ไม่พึ่ง service ภายนอก
+
+**5) อื่นๆ ที่ตรวจแล้วว่าเรียบร้อยอยู่แล้ว (ไม่ต้องแก้):**
+
+- Password rules ใช้ `Illuminate\Validation\Rules\Password::defaults()`
+  (Breeze default: min 8 ตัวอักษร) ทั้งที่ register และ reset-password —
+  ไม่ได้เพิ่ม `->uncompromised()` เพราะเรียก Have I Been Pwned API ภายนอก
+  (ผิด constraint "ไม่มี key/external service" ของงานนี้)
+- `AuthenticatedSessionController::store()` เรียก
+  `$request->session()->regenerate()` หลัง login (ป้องกัน session fixation)
+  — Breeze default, ไม่ได้แก้
+- `RegisteredUserController::store()` สร้าง `User` โดยไม่ assign role ใดๆ
+  (Spatie `HasRoles` แต่ไม่เรียก `assignRole()`) — สมัครสมาชิกใหม่จะไม่มี role
+  แอดมินโดยอัตโนมัติเด็ดขาด ต้องให้ admin ที่มีอยู่แล้ว assign role เองทีหลัง
+  ผ่าน Spatie permission (ดู §8 ด้านบน)

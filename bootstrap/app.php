@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureRegistrationIsEnabled;
 use App\Http\Middleware\ResolvePlayer;
+use App\Http\Middleware\VerifyHumanSubmission;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'resolve-player' => ResolvePlayer::class,
+            'human' => VerifyHumanSubmission::class,
+            'registration.enabled' => EnsureRegistrationIsEnabled::class,
         ]);
 
         // player_code is deliberately excluded from Laravel's automatic
