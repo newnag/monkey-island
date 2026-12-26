@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureRegistrationIsEnabled;
 use App\Http\Middleware\ResolvePlayer;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\VerifyHumanSubmission;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,

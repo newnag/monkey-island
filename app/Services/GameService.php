@@ -6,6 +6,7 @@ use App\Jobs\UpdateLeaderboardRanks;
 use App\Models\GameSession;
 use App\Models\Leaderboard;
 use App\Models\Question;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
@@ -92,8 +93,21 @@ class GameService
      *     redirect_url?: string|null,
      * }
      */
-    public function submitAnswer(string $sessionId, int $questionId, ?string $selectedAnswer, int $timeLeft, bool $timeUp): array
+    public function submitAnswer(string $sessionId, int $questionId, ?string $selectedAnswer, int $timeLeft, bool $timeUp, ?string $idempotencyKey = null): array
     {
+        if ($idempotencyKey !== null && $idempotencyKey !== '') {
+            $ttl = (int) config('game.idempotency_ttl_seconds', 60);
+            $cacheKey = 'idempotency:submit:'.$sessionId.':'.mb_substr($idempotencyKey, 0, 128);
+            if (! Cache::add($cacheKey, true, $ttl)) {
+                return [
+                    'ok' => false,
+                    'status' => 409,
+                    'message' => 'คำขอซ้ำสำหรับคำถามนี้',
+                    'error_code' => 'duplicate_request',
+                ];
+            }
+        }
+
         $sessionData = Session::get("game_session_{$sessionId}");
 
         if (! $sessionData || ! isset($sessionData['questions'])) {
@@ -148,6 +162,30 @@ class GameService
             $serverTimeUp = $timeUp;
 
             if ($session->question_started_at) {
+                $nowMs = (int) round(now()->getPreciseTimestamp(3));
+                $startedAtMs = isset($sessionData['question_started_at_ms'])
+                    ? (int) $sessionData['question_started_at_ms']
+                    : (int) round($session->question_started_at->getPreciseTimestamp(3));
+                $elapsedMs = $nowMs - $startedAtMs;
+                $minAnswerMs = (int) config('game.min_answer_ms', 300);
+                $shouldCheckMinTime = ! app()->runningUnitTests() || (bool) config('game.enforce_min_answer_in_tests', false);
+
+                if ($shouldCheckMinTime && ! $timeUp && $selectedAnswer !== null && $minAnswerMs > 0 && $elapsedMs >= 0 && $elapsedMs < $minAnswerMs) {
+                    Log::warning('anti_cheat.answer_too_fast', [
+                        'session_id' => $sessionId,
+                        'question_id' => $questionId,
+                        'elapsed_ms' => $elapsedMs,
+                        'min_answer_ms' => $minAnswerMs,
+                    ]);
+
+                    return [
+                        'ok' => false,
+                        'status' => 422,
+                        'message' => 'ส่งคำตอบเร็วผิดปกติ กรุณาลองใหม่อีกครั้ง',
+                        'error_code' => 'answer_too_fast',
+                    ];
+                }
+
                 $elapsedSeconds = now()->getTimestamp() - $session->question_started_at->getTimestamp();
                 if ($elapsedSeconds > $allowedSeconds) {
                     $serverTimeUp = true;
@@ -207,6 +245,9 @@ class GameService
             if ($affected === 0) {
                 return ['ok' => false, 'status' => 422, 'message' => 'คำถามนี้ถูกตอบไปแล้ว', 'error_code' => 'already_answered'];
             }
+
+            $sessionData['question_started_at_ms'] = (int) round(now()->getPreciseTimestamp(3));
+            Session::put("game_session_{$sessionId}", $sessionData);
 
             $session->current_question_index = $newIndex;
             $session->total_score = $newScore;

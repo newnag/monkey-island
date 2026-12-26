@@ -63,10 +63,10 @@ Route::prefix('admin')->middleware(['auth', 'verified', 'role:admin'])->name('ad
     Route::resource('subjects', SubjectController::class);
 
     // Question Management
-    Route::resource('questions', QuestionController::class);
-    Route::get('subjects/{subject}/questions', [QuestionController::class, 'bySubject'])->name('questions.by-subject');
     Route::post('questions/import', [QuestionController::class, 'import'])->name('questions.import');
     Route::get('questions/export/{subject?}', [QuestionController::class, 'export'])->name('questions.export');
+    Route::get('subjects/{subject}/questions', [QuestionController::class, 'bySubject'])->name('questions.by-subject');
+    Route::resource('questions', QuestionController::class);
 });
 
 // Default Laravel Auth Routes
