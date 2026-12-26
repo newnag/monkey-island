@@ -161,7 +161,7 @@ class HelperService
             ->first();
 
         $currentQuestionIndex = $session->current_question_index;
-        $questionData = $sessionData['questions'][$currentQuestionIndex];
+        $questionData = QuizEngineService::hydrateQuestion($sessionData['questions'][$currentQuestionIndex]);
 
         // Get shuffled correct answer (a, b, c, d format)
         $correctAnswerLetter = $questionData['shuffled_correct_answer'];
@@ -201,7 +201,7 @@ class HelperService
             ->first();
 
         $currentQuestionIndex = $session->current_question_index;
-        $currentQuestionData = $sessionData['questions'][$currentQuestionIndex];
+        $currentQuestionData = QuizEngineService::hydrateQuestion($sessionData['questions'][$currentQuestionIndex]);
         $shuffledCorrectAnswerLetter = $currentQuestionData['shuffled_correct_answer'];
         $shuffledCorrectOption = 'option_'.$shuffledCorrectAnswerLetter;
 

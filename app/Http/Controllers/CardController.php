@@ -3,37 +3,36 @@
 namespace App\Http\Controllers;
 
 use App\Models\Card;
+use App\Services\CacheService;
 use Illuminate\Http\Request;
 
 class CardController extends Controller
 {
     /**
-     * Show all cards (card encyclopedia/catalog)
+     * Show all cards (card encyclopedia/catalog) — uses versioned cache, zero N+1.
      */
     public function index(Request $request)
     {
-        $cards = Card::orderByRaw("FIELD(rarity, 'legendary', 'epic', 'rare', 'common')")
-            ->orderBy('name')
-            ->get();
+        $cards = CacheService::getAllCards();
 
         $player = $this->currentPlayer();
-        $ownedCardIds = [];
-        if ($player) {
-            $ownedCardIds = $player->cards()->pluck('cards.id')->toArray();
-        }
+        $ownedCardIds = $player
+            ? $player->playerCards()->pluck('card_id')->all()
+            : [];
 
+        $groupedCounts = $cards->countBy('rarity');
         $rarityStats = [
-            'legendary' => Card::where('rarity', 'legendary')->count(),
-            'epic' => Card::where('rarity', 'epic')->count(),
-            'rare' => Card::where('rarity', 'rare')->count(),
-            'common' => Card::where('rarity', 'common')->count(),
+            'legendary' => (int) ($groupedCounts['legendary'] ?? 0),
+            'epic' => (int) ($groupedCounts['epic'] ?? 0),
+            'rare' => (int) ($groupedCounts['rare'] ?? 0),
+            'common' => (int) ($groupedCounts['common'] ?? 0),
         ];
 
         return view('cards.index', compact('cards', 'player', 'ownedCardIds', 'rarityStats'));
     }
 
     /**
-     * Show player's card collection
+     * Show player's card collection — portable SQLite/MySQL ordering & zero N+1.
      */
     public function collection(Request $request)
     {
@@ -44,13 +43,23 @@ class CardController extends Controller
                 ->with('error', 'กรุณาเข้าสู่ระบบก่อนดูคอลเลกชัน');
         }
 
+        $allCards = CacheService::getAllCards();
+
         $cards = $player->cards()
-            ->orderByRaw("FIELD(rarity, 'legendary', 'epic', 'rare', 'common')")
+            ->orderByRaw("CASE rarity WHEN 'legendary' THEN 1 WHEN 'epic' THEN 2 WHEN 'rare' THEN 3 ELSE 4 END")
             ->orderBy('name')
             ->get();
 
-        $stats = $player->getCardCollectionStats();
-        $allCards = Card::all();
+        $totalUnique = $allCards->count();
+        $ownedUnique = $cards->count();
+        $totalQuantity = (int) $cards->sum(fn ($card) => (int) ($card->pivot->quantity ?? 0));
+
+        $stats = [
+            'total_unique' => $totalUnique,
+            'owned_unique' => $ownedUnique,
+            'completion_rate' => $totalUnique > 0 ? round(($ownedUnique / $totalUnique) * 100, 1) : 0,
+            'total_quantity' => $totalQuantity,
+        ];
 
         return view('cards.collection', compact('player', 'cards', 'stats', 'allCards'));
     }
@@ -89,12 +98,19 @@ class CardController extends Controller
             ], 401);
         }
 
-        $stats = $player->getCardCollectionStats();
-        $rarityBreakdown = $player->cards()
-            ->selectRaw('rarity, count(*) as count')
-            ->groupBy('rarity')
-            ->pluck('count', 'rarity')
-            ->toArray();
+        $allCardsCount = CacheService::getAllCards()->count();
+        $ownedCards = $player->cards()->select(['cards.id', 'cards.rarity'])->get();
+        $ownedUnique = $ownedCards->count();
+        $totalQuantity = (int) $ownedCards->sum(fn ($card) => (int) ($card->pivot->quantity ?? 0));
+
+        $stats = [
+            'total_unique' => $allCardsCount,
+            'owned_unique' => $ownedUnique,
+            'completion_rate' => $allCardsCount > 0 ? round(($ownedUnique / $allCardsCount) * 100, 1) : 0,
+            'total_quantity' => $totalQuantity,
+        ];
+
+        $rarityBreakdown = $ownedCards->countBy('rarity')->toArray();
 
         return response()->json([
             'success' => true,

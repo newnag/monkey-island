@@ -164,24 +164,22 @@ class GameSessionService
     {
         $questionsWithShuffledOptions = [];
 
+        // Pre-warm versioned question cache so thin session hydration hits cache.
+        CacheService::getQuestionsByIds($questions->pluck('id')->all());
+
         foreach ($questions as $q) {
             $shuffledData = $q->getShuffledOptionsAndCorrectAnswer();
 
+            // Thin session entry: store only IDs, option permutation map, and shuffled
+            // correct letter (~1 KB/game instead of ~12 KB of full question payloads).
             $entry = [
                 'id' => $q->id,
-                'question_text' => $q->question_text,
-                'option_a' => $shuffledData['options']['option_a'],
-                'option_b' => $shuffledData['options']['option_b'],
-                'option_c' => $shuffledData['options']['option_c'],
-                'option_d' => $shuffledData['options']['option_d'],
-                'original_correct_answer' => $q->correct_answer,
+                'option_map' => $shuffledData['option_map'],
                 'shuffled_correct_answer' => $shuffledData['correct_answer'],
-                'difficulty' => $q->difficulty,
-                'image_path' => $q->image_path,
             ];
 
             if ($includeSubjectName) {
-                $entry['subject_name'] = $q->subject->name;
+                $entry['include_subject_name'] = true;
             }
 
             $questionsWithShuffledOptions[] = $entry;
