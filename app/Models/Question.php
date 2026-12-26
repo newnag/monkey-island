@@ -40,7 +40,6 @@ class Question extends Model
 
     public function getShuffledOptionsAndCorrectAnswer()
     {
-        // Get all non-empty options
         $originalOptions = [
             'a' => $this->option_a,
             'b' => $this->option_b,
@@ -48,12 +47,10 @@ class Question extends Model
             'd' => $this->option_d,
         ];
 
-        // Filter out empty options
         $nonEmptyOptions = array_filter($originalOptions, function ($option) {
-            return ! empty(trim($option));
+            return ! empty(trim((string) $option));
         });
 
-        // If we have less than 2 options, return original format
         if (count($nonEmptyOptions) < 2) {
             return [
                 'options' => [
@@ -62,14 +59,11 @@ class Question extends Model
                     'option_c' => $this->option_c,
                     'option_d' => $this->option_d,
                 ],
+                'option_map' => ['a' => 'a', 'b' => 'b', 'c' => 'c', 'd' => 'd'],
                 'correct_answer' => $this->correct_answer,
             ];
         }
 
-        // Get the correct answer text
-        $correctAnswerText = $originalOptions[$this->correct_answer];
-
-        // Create array with all non-empty options and their keys
         $optionsWithKeys = [];
         foreach ($nonEmptyOptions as $key => $value) {
             $optionsWithKeys[] = [
@@ -79,33 +73,37 @@ class Question extends Model
             ];
         }
 
-        // Shuffle the options
         shuffle($optionsWithKeys);
 
-        // Map to new positions
         $shuffledOptions = [
             'option_a' => '',
             'option_b' => '',
             'option_c' => '',
             'option_d' => '',
         ];
+        $optionMap = [
+            'a' => null,
+            'b' => null,
+            'c' => null,
+            'd' => null,
+        ];
 
         $newCorrectAnswer = '';
         $optionKeys = ['a', 'b', 'c', 'd'];
 
-        // Assign shuffled options to new positions
         for ($i = 0; $i < count($optionsWithKeys) && $i < 4; $i++) {
-            $newOptionKey = 'option_'.$optionKeys[$i];
-            $shuffledOptions[$newOptionKey] = $optionsWithKeys[$i]['value'];
+            $slot = $optionKeys[$i];
+            $shuffledOptions['option_'.$slot] = $optionsWithKeys[$i]['value'];
+            $optionMap[$slot] = $optionsWithKeys[$i]['key'];
 
-            // Track where the correct answer ended up
             if ($optionsWithKeys[$i]['is_correct']) {
-                $newCorrectAnswer = $optionKeys[$i];
+                $newCorrectAnswer = $slot;
             }
         }
 
         return [
             'options' => $shuffledOptions,
+            'option_map' => $optionMap,
             'correct_answer' => $newCorrectAnswer,
         ];
     }
