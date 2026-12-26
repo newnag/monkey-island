@@ -50,7 +50,12 @@ class Phase1SecurityHardeningTest extends TestCase
         $httpResponse->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
         $httpResponse->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
         $this->assertNotNull($httpResponse->headers->get('Content-Security-Policy'));
-        $this->assertStringContainsString("frame-ancestors 'none'", (string) $httpResponse->headers->get('Content-Security-Policy'));
+        $csp = (string) $httpResponse->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
+        $this->assertStringContainsString('https://fonts.bunny.net', $csp);
+        $this->assertStringContainsString('https://cdn.tailwindcss.com', $csp);
+        $this->assertStringContainsString('https://code.jquery.com', $csp);
+        $this->assertStringContainsString('https://cdn.datatables.net', $csp);
         $httpResponse->assertHeaderMissing('Strict-Transport-Security');
 
         $httpsResponse = $this->get('https://localhost/');
