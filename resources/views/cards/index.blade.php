@@ -5,22 +5,22 @@
     <div class="max-w-6xl mx-auto">
         <!-- Header -->
         <div class="text-center mb-8 fade-in-up">
-            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-3 heading-font drop-shadow-lg">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-1.5 heading-font">
                 📚 สมุดการ์ด
             </h1>
-            <p class="text-white/70">รวมการ์ดเทพเจ้าทั้งหมดในระบบ</p>
+            <p class="text-slate-500 text-sm sm:text-base">รวมการ์ดเทพเจ้าทั้งหมดในระบบ</p>
         </div>
 
         <!-- Navigation -->
         <div class="flex justify-center gap-2 sm:gap-3 mb-8 fade-in-up">
-            <a href="{{ route('gacha.index') }}" class="px-4 sm:px-6 py-2 bg-white/10 text-white/80 rounded-full font-semibold hover:bg-white/20 transition text-sm">
-                <i class="fas fa-gift mr-1.5"></i>สุ่มการ์ด
+            <a href="{{ route('gacha.index') }}" class="px-4 sm:px-5 py-2 bg-white text-slate-600 hover:text-slate-900 border border-slate-200 rounded-full font-semibold shadow-sm transition text-sm">
+                <span aria-hidden="true" class="inline-block mr-1">🎁</span>สุ่มการ์ด
             </a>
-            <a href="{{ route('cards.index') }}" class="px-4 sm:px-6 py-2 bg-white/20 backdrop-blur text-white rounded-full font-semibold shadow-lg border border-white/20 text-sm">
-                <i class="fas fa-book mr-1.5"></i>สมุดการ์ด
+            <a href="{{ route('cards.index') }}" class="px-4 sm:px-5 py-2 bg-blue-600 text-white rounded-full font-semibold shadow-sm text-sm">
+                <span aria-hidden="true" class="inline-block mr-1">📚</span>สมุดการ์ด
             </a>
-            <a href="{{ route('cards.collection') }}" class="px-4 sm:px-6 py-2 bg-white/10 text-white/80 rounded-full font-semibold hover:bg-white/20 transition text-sm">
-                <i class="fas fa-folder mr-1.5"></i>คอลเลกชัน
+            <a href="{{ route('cards.collection') }}" class="px-4 sm:px-5 py-2 bg-white text-slate-600 hover:text-slate-900 border border-slate-200 rounded-full font-semibold shadow-sm transition text-sm">
+                <span aria-hidden="true" class="inline-block mr-1">🗂️</span>คอลเลกชัน
             </a>
         </div>
 
@@ -107,7 +107,7 @@
                     <div class="p-1 bg-gradient-to-br {{ $rarityColors[$card->rarity] }}">
                         <div class="bg-white rounded-xl overflow-hidden">
                             <div class="relative">
-                                <img class="w-full h-40 object-cover" src="{{ $card->image_url }}" alt="{{ $card->name }}">
+                                <img loading="lazy" decoding="async" class="w-full h-40 object-cover" src="{{ $card->image_url }}" alt="{{ $card->name }}">
                                 <div class="absolute top-2 right-2">
                                     <span class="px-2 py-1 rounded-full text-xs font-bold text-white {{ $badgeColors[$card->rarity] }}">
                                         {{ $card->rarity_name }}

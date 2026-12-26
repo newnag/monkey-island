@@ -5,22 +5,22 @@
     <div class="max-w-6xl mx-auto">
         <!-- Header -->
         <div class="text-center mb-8 fade-in-up">
-            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-3 heading-font drop-shadow-lg">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-1.5 heading-font">
                 🗂️ คอลเลกชันของฉัน
             </h1>
-            <p class="text-white/70">การ์ดที่คุณสะสมได้ทั้งหมด</p>
+            <p class="text-slate-500 text-sm sm:text-base">การ์ดที่คุณสะสมได้ทั้งหมด</p>
         </div>
 
         <!-- Navigation -->
         <div class="flex justify-center gap-2 sm:gap-3 mb-8 fade-in-up">
-            <a href="{{ route('gacha.index') }}" class="px-4 sm:px-6 py-2 bg-white/10 text-white/80 rounded-full font-semibold hover:bg-white/20 transition text-sm">
-                <i class="fas fa-gift mr-1.5"></i>สุ่มการ์ด
+            <a href="{{ route('gacha.index') }}" class="px-4 sm:px-5 py-2 bg-white text-slate-600 hover:text-slate-900 border border-slate-200 rounded-full font-semibold shadow-sm transition text-sm">
+                <span aria-hidden="true" class="inline-block mr-1">🎁</span>สุ่มการ์ด
             </a>
-            <a href="{{ route('cards.index') }}" class="px-4 sm:px-6 py-2 bg-white/10 text-white/80 rounded-full font-semibold hover:bg-white/20 transition text-sm">
-                <i class="fas fa-book mr-1.5"></i>สมุดการ์ด
+            <a href="{{ route('cards.index') }}" class="px-4 sm:px-5 py-2 bg-white text-slate-600 hover:text-slate-900 border border-slate-200 rounded-full font-semibold shadow-sm transition text-sm">
+                <span aria-hidden="true" class="inline-block mr-1">📚</span>สมุดการ์ด
             </a>
-            <a href="{{ route('cards.collection') }}" class="px-4 sm:px-6 py-2 bg-white/20 backdrop-blur text-white rounded-full font-semibold shadow-lg border border-white/20 text-sm">
-                <i class="fas fa-folder mr-1.5"></i>คอลเลกชัน
+            <a href="{{ route('cards.collection') }}" class="px-4 sm:px-5 py-2 bg-blue-600 text-white rounded-full font-semibold shadow-sm text-sm">
+                <span aria-hidden="true" class="inline-block mr-1">🗂️</span>คอลเลกชัน
             </a>
         </div>
 
@@ -62,7 +62,7 @@
         <!-- Owned Cards -->
         <div class="mb-6">
             <h2 class="text-2xl font-bold text-gray-800 mb-4">
-                <i class="fas fa-star text-yellow-500 mr-2"></i>การ์ดที่มี ({{ $cards->count() }})
+                <span aria-hidden="true" class="inline-block mr-1">⭐</span>การ์ดที่มี ({{ $cards->count() }})
             </h2>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 @foreach($cards as $card)
@@ -94,7 +94,7 @@
                         <div class="p-1 bg-gradient-to-br {{ $rarityColors[$card->rarity] }}">
                             <div class="bg-white rounded-xl overflow-hidden">
                                 <div class="relative">
-                                    <img class="w-full h-40 object-cover" src="{{ $card->image_url }}" alt="{{ $card->name }}">
+                                    <img loading="lazy" decoding="async" class="w-full h-40 object-cover" src="{{ $card->image_url }}" alt="{{ $card->name }}">
                                     <div class="absolute top-2 right-2">
                                         <span class="px-2 py-1 rounded-full text-xs font-bold text-white {{ $badgeColors[$card->rarity] }}">
                                             {{ $card->rarity_name }}
@@ -133,7 +133,7 @@
         <!-- Missing Cards -->
         <div>
             <h2 class="text-2xl font-bold text-gray-800 mb-4">
-                <i class="fas fa-lock text-gray-400 mr-2"></i>การ์ดที่ยังไม่มี ({{ $missingCards->count() }})
+                <span aria-hidden="true" class="inline-block mr-1">🔒</span>การ์ดที่ยังไม่มี ({{ $missingCards->count() }})
             </h2>
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 @foreach($missingCards as $card)
@@ -150,7 +150,7 @@
                         <div class="p-1 bg-gradient-to-br {{ $rarityColors[$card->rarity] }}">
                             <div class="bg-white rounded-xl overflow-hidden">
                                 <div class="relative">
-                                    <img class="w-full h-40 object-cover blur-sm" src="{{ $card->image_url }}" alt="???">
+                                    <img loading="lazy" decoding="async" class="w-full h-40 object-cover blur-sm" src="{{ $card->image_url }}" alt="???">
                                     <div class="absolute inset-0 flex items-center justify-center">
                                         <span class="text-6xl">❓</span>
                                     </div>
@@ -177,7 +177,7 @@
             <h3 class="text-2xl font-bold text-gray-700 mb-4">ยังไม่มีการ์ดในคอลเลกชัน</h3>
             <p class="text-gray-500 mb-6">ไปสุ่มการ์ดเพื่อเริ่มต้นสะสมกันเลย!</p>
             <a href="{{ route('gacha.index') }}" class="inline-block px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-2xl font-bold text-lg shadow-lg hover:from-purple-600 hover:to-pink-600 transition">
-                <i class="fas fa-gift mr-2"></i>ไปสุ่มการ์ด
+                <span aria-hidden="true" class="inline-block mr-1">🎁</span>ไปสุ่มการ์ด
             </a>
         </div>
         @endif

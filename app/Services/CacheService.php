@@ -123,7 +123,7 @@ class CacheService
         $key = self::CARDS_ACTIVE.".v{$v}";
 
         return Cache::remember($key, self::TTL_CARDS, function () {
-            return Card::active()
+            return Card::query()
                 ->orderByRaw("CASE rarity WHEN 'legendary' THEN 1 WHEN 'epic' THEN 2 WHEN 'rare' THEN 3 ELSE 4 END")
                 ->orderBy('name')
                 ->get();

@@ -7,14 +7,14 @@
     <div class="max-w-md w-full">
         <!-- Header -->
         <div class="text-center mb-8 fade-in-up">
-            <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-white/70 hover:text-white text-sm mb-4 transition">
-                <i class="fas fa-arrow-left text-xs"></i> กลับหน้าแรก
+            <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-900 text-sm mb-4 transition">
+                <span aria-hidden="true" class="inline-block mr-1">←</span> กลับหน้าแรก
             </a>
-            <div class="w-20 h-20 mx-auto mb-4 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
+            <div class="w-20 h-20 mx-auto mb-4 bg-white border border-slate-200 shadow-sm rounded-3xl flex items-center justify-center">
                 <span class="text-4xl">✏️</span>
             </div>
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-white mb-2 heading-font drop-shadow-lg">แก้ไขชื่อเล่น</h1>
-            <p class="text-white/70">เปลี่ยนชื่อเล่นใหม่ของคุณ</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1.5 heading-font">แก้ไขชื่อเล่น</h1>
+            <p class="text-slate-500 text-sm sm:text-base">เปลี่ยนชื่อเล่นใหม่ของคุณ</p>
         </div>
 
         <!-- Edit Nickname Form -->
@@ -48,7 +48,7 @@
                         </div>
                         @error('nickname')
                             <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                                <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                 {{ $message }}
                             </p>
                         @enderror
                     </div>
@@ -59,12 +59,12 @@
                             id="submit-btn"
                             class="btn-game btn-success-game flex-1 disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none"
                         >
-                            <i class="fas fa-save"></i> บันทึก
+                            <span aria-hidden="true" class="inline-block mr-1">💾</span> บันทึก
                         </button>
                         
                         <a href="{{ route('home') }}" 
                            class="btn-game btn-outline-game flex-1">
-                            <i class="fas fa-times"></i> ยกเลิก
+                            <span aria-hidden="true" class="inline-block mr-1">✕</span> ยกเลิก
                         </a>
                     </div>
                 </div>
@@ -74,19 +74,19 @@
         <!-- Info -->
         <div class="card-game rounded-2xl p-5 mt-5 fade-in-up">
             <h3 class="text-sm font-bold text-gray-700 mb-3">
-                <i class="fas fa-info-circle text-indigo-400 mr-1.5"></i>ข้อมูลเพิ่มเติม
+                <span aria-hidden="true" class="inline-block mr-1">ℹ️</span>ข้อมูลเพิ่มเติม
             </h3>
             <ul class="text-gray-500 text-xs space-y-1.5">
                 <li class="flex items-start gap-2">
-                    <i class="fas fa-check text-green-400 mt-0.5"></i>
+                    <span aria-hidden="true" class="inline-block mr-1">✓</span>
                     การเปลี่ยนชื่อเล่นไม่กระทบคะแนนที่มีอยู่
                 </li>
                 <li class="flex items-start gap-2">
-                    <i class="fas fa-check text-green-400 mt-0.5"></i>
+                    <span aria-hidden="true" class="inline-block mr-1">✓</span>
                     ชื่อเล่นใหม่จะแสดงในผลงานต่อไปนี้
                 </li>
                 <li class="flex items-start gap-2">
-                    <i class="fas fa-check text-green-400 mt-0.5"></i>
+                    <span aria-hidden="true" class="inline-block mr-1">✓</span>
                     คุณสามารถเปลี่ยนชื่อเล่นได้ตลอดเวลา
                 </li>
             </ul>

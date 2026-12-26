@@ -25,15 +25,7 @@ class GameController extends Controller
 
     public function welcome()
     {
-        // Check if player has nickname
-        if (! $this->playerHasNickname()) {
-            return redirect()->route('player.nickname-setup');
-        }
-
-        // ใช้ cached subjects แทนการ query ตรง
-        $subjects = CacheService::getActiveSubjects();
-
-        return view('game.welcome', compact('subjects'));
+        return $this->index();
     }
 
     public function index()
@@ -44,12 +36,33 @@ class GameController extends Controller
         }
 
         // Generate player if not exists
-        $this->getOrCreatePlayer();
+        $playerId = $this->getOrCreatePlayer();
+        $player = Player::find($playerId);
 
-        // ใช้ cached subjects แทนการ query ตรง
+        // ใช้ cached subjects & cards (zero N+1)
         $subjects = CacheService::getActiveSubjects();
+        $totalCards = CacheService::getAllCards()->count();
+        $ownedCards = $player ? $player->playerCards()->count() : 0;
+        $bestStreak = $player ? (int) $player->gameSessions()->where('is_completed', true)->max('correct_answers') : 0;
 
-        return view('game.index', compact('subjects'));
+        $playerRank = null;
+        if ($player) {
+            $topRanking = CacheService::getLeaderboard('ranking', null, 100);
+            $idx = $topRanking->search(fn ($row) => (int) $row->player_id === (int) $player->id);
+            if ($idx !== false) {
+                $playerRank = $idx + 1;
+            }
+        }
+
+        $playerStats = [
+            'nickname' => $player?->nickname ?? request()->cookie('player_nickname') ?? 'ผู้เล่น',
+            'rank' => $playerRank,
+            'owned_cards' => $ownedCards,
+            'total_cards' => $totalCards,
+            'best_streak' => $bestStreak,
+        ];
+
+        return view('game.index', compact('subjects', 'playerStats'));
     }
 
     public function play($mode)
