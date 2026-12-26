@@ -3,185 +3,91 @@
 @section('title', 'ผลการเล่น')
 
 @section('content')
-<div class="min-h-screen flex items-center justify-center px-4 py-8">
-    <div class="w-full max-w-4xl">
-
-        <!-- Result Header -->
-        <div class="text-center mb-8 fade-in-up">
-            <div class="w-24 h-24 mx-auto mb-4 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
-                @if($accuracy >= 80)
-                    <span class="text-5xl">🏆</span>
-                @elseif($accuracy >= 50)
-                    <span class="text-5xl">⭐</span>
-                @else
-                    <span class="text-5xl">💪</span>
-                @endif
-            </div>
-            <h1 class="text-4xl sm:text-5xl font-extrabold text-white mb-2 heading-font drop-shadow-lg">เกมจบแล้ว!</h1>
-            <p class="text-white/70 text-lg">ผลการเล่น {{ ucfirst($session->mode) }} Mode</p>
+<div class="max-w-4xl mx-auto px-4 py-6 sm:py-8">
+    <!-- Result Header -->
+    <div class="text-center mb-6 fade-in-up">
+        <div class="w-20 h-20 mx-auto mb-3 bg-white border border-slate-200 shadow-sm rounded-3xl flex items-center justify-center text-4xl">
+            @if($accuracy >= 80) 🏆 @elseif($accuracy >= 50) ⭐ @else 💪 @endif
         </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 heading-font">เกมจบแล้ว!</h1>
+        <p class="text-slate-500 text-sm sm:text-base mt-1">สรุปผลการเล่น {{ ucfirst($session->mode) }} Mode</p>
+    </div>
 
-        <!-- Score Card -->
-        <div class="card-game rounded-2xl p-6 sm:p-8 mb-6 fade-in-up">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-                <!-- Total Score -->
-                <div class="bg-gradient-to-br from-amber-400 to-orange-500 text-white p-5 rounded-2xl shadow-lg">
-                    <i class="fas fa-star text-3xl mb-2 drop-shadow"></i>
-                    <h3 class="text-sm font-semibold opacity-90 mb-1">คะแนนรวม</h3>
-                    <p class="text-3xl font-extrabold heading-font">{{ number_format($session->total_score) }}</p>
-                </div>
-
-                <!-- Correct Answers -->
-                <div class="bg-gradient-to-br from-emerald-400 to-green-500 text-white p-5 rounded-2xl shadow-lg">
-                    <i class="fas fa-check-circle text-3xl mb-2 drop-shadow"></i>
-                    <h3 class="text-sm font-semibold opacity-90 mb-1">ตอบถูก</h3>
-                    <p class="text-3xl font-extrabold heading-font">{{ $correctAnswers }}<span class="text-lg opacity-80">/{{ $totalQuestions }}</span></p>
-                </div>
-
-                <!-- Accuracy -->
-                <div class="bg-gradient-to-br from-blue-400 to-indigo-500 text-white p-5 rounded-2xl shadow-lg">
-                    <i class="fas fa-bullseye text-3xl mb-2 drop-shadow"></i>
-                    <h3 class="text-sm font-semibold opacity-90 mb-1">ความแม่นยำ</h3>
-                    <p class="text-3xl font-extrabold heading-font">{{ $accuracy }}%</p>
-                </div>
-            </div>
+    <!-- Score Summary -->
+    <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6 fade-in-up">
+        <div class="card-game rounded-2xl p-4 sm:p-5 text-center border-t-4 border-t-amber-500">
+            <div class="text-xs font-semibold text-slate-500">คะแนนรวม</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-amber-600 heading-font mt-1">{{ number_format($session->total_score) }}</div>
         </div>
-
-        <!-- Game Statistics -->
-        <div class="card-game rounded-2xl p-6 sm:p-8 mb-6 fade-in-up">
-            <h2 class="text-xl font-bold text-gray-800 mb-5 text-center heading-font">
-                <i class="fas fa-chart-bar text-indigo-500 mr-2"></i>สถิติการเล่น
-            </h2>
-
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="text-center p-4 bg-gray-50 rounded-xl">
-                    <i class="fas fa-clock text-gray-400 text-xl mb-2"></i>
-                    <h4 class="font-semibold text-gray-800 text-sm">เวลาที่ใช้</h4>
-                    <p class="text-lg font-bold text-indigo-600 heading-font">{{ gmdate('i:s', $session->time_used) }}</p>
-                </div>
-                <div class="text-center p-4 bg-gray-50 rounded-xl">
-                    <i class="fas fa-hands-helping text-gray-400 text-xl mb-2"></i>
-                    <h4 class="font-semibold text-gray-800 text-sm">ตัวช่วยที่ใช้</h4>
-                    <p class="text-lg font-bold text-indigo-600 heading-font">{{ $helpersUsedCount }} / 4</p>
-                </div>
-                <div class="text-center p-4 bg-gray-50 rounded-xl">
-                    <i class="fas fa-stopwatch text-gray-400 text-xl mb-2"></i>
-                    <h4 class="font-semibold text-gray-800 text-sm">เฉลี่ย/ข้อ</h4>
-                    <p class="text-lg font-bold text-indigo-600 heading-font">{{ $averageTimePerQuestion }}s</p>
-                </div>
-                <div class="text-center p-4 bg-gray-50 rounded-xl">
-                    <i class="fas fa-book text-gray-400 text-xl mb-2"></i>
-                    <h4 class="font-semibold text-gray-800 text-sm">วิชา</h4>
-                    <p class="text-lg font-bold text-indigo-600 heading-font truncate">{{ $session->subject->name ?? 'หลายวิชา' }}</p>
-                </div>
-            </div>
+        <div class="card-game rounded-2xl p-4 sm:p-5 text-center border-t-4 border-t-emerald-500">
+            <div class="text-xs font-semibold text-slate-500">ตอบถูก</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 heading-font mt-1">{{ $correctAnswers }}<span class="text-sm text-slate-400">/{{ $totalQuestions }}</span></div>
         </div>
-
-        @if($session->mode === 'ranking' && $leaderboardPosition)
-        <!-- Leaderboard Position -->
-        <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl shadow-xl p-6 sm:p-8 mb-6 text-center text-white fade-in-up">
-            <i class="fas fa-medal text-4xl mb-3 drop-shadow"></i>
-            <h2 class="text-2xl font-bold mb-2 heading-font">อันดับของคุณ</h2>
-            <p class="text-5xl font-extrabold mb-2 heading-font">#{{ $leaderboardPosition }}</p>
-            <p class="text-white/80">จากทั้งหมด {{ $totalPlayers }} คน</p>
-            
-            @if($leaderboardPosition <= 10)
-            <div class="mt-4 p-3 bg-white/20 rounded-xl backdrop-blur">
-                <p class="font-semibold">🎉 ยินดีด้วย! คุณอยู่ใน Top 10</p>
-            </div>
-            @endif
+        <div class="card-game rounded-2xl p-4 sm:p-5 text-center border-t-4 border-t-blue-600">
+            <div class="text-xs font-semibold text-slate-500">ความแม่นยำ</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-blue-600 heading-font mt-1">{{ $accuracy }}%</div>
         </div>
-        @endif
+    </div>
 
-        <!-- Question Review -->
-        <div class="card-game rounded-2xl p-6 sm:p-8 mb-6 fade-in-up">
-            <h2 class="text-xl font-bold text-gray-800 mb-5 text-center heading-font">
-                <i class="fas fa-list-check text-indigo-500 mr-2"></i>รายละเอียดคำตอบ
-            </h2>
-
-            <div class="space-y-3 max-h-96 overflow-y-auto pr-1">
-                @foreach($questionAnswers as $index => $qa)
-                <div class="flex items-center justify-between p-3 sm:p-4 rounded-xl border-2 transition
-                           {{ $qa['correct'] ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200' }}">
-                    <div class="flex-1 min-w-0 mr-3">
-                        <h4 class="font-bold text-gray-800 text-sm">
-                            ข้อ {{ $index + 1 }}: {{ Str::limit($qa['question'], 50) }}
-                        </h4>
-                        <p class="text-xs text-gray-500 mt-0.5">
-                            คำตอบของคุณ: <span class="font-semibold">{{ $qa['selected_answer'] ? $qa['selected_option'] : 'ไม่ตอบ' }}</span>
-                            @if(!$qa['correct'])
-                                <span class="text-green-600 ml-1">| ถูกต้อง: {{ $qa['correct_option'] }}</span>
-                            @endif
-                        </p>
-                    </div>
-                    <div class="text-right flex-shrink-0">
-                        <div class="flex items-center gap-1">
-                            @if($qa['correct'])
-                                <i class="fas fa-check-circle text-green-500 text-lg"></i>
-                                <span class="font-bold text-green-600">+{{ $qa['points'] }}</span>
-                            @else
-                                <i class="fas fa-times-circle text-red-500 text-lg"></i>
-                                <span class="font-bold text-red-500">0</span>
-                            @endif
-                        </div>
-                        <div class="text-[10px] text-gray-400 mt-0.5">{{ $qa['time_used'] }}s</div>
-                    </div>
-                </div>
-                @endforeach
+    <!-- Stats Grid -->
+    <div class="card-game rounded-2xl p-5 sm:p-6 mb-6 fade-in-up">
+        <h2 class="text-base font-bold text-slate-900 mb-4 heading-font">สถิติการเล่น</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3.5 bg-slate-50 rounded-xl text-center">
+                <div class="text-xs text-slate-500">เวลาที่ใช้</div>
+                <div class="text-lg font-bold text-slate-900 heading-font mt-0.5">{{ gmdate('i:s', $session->time_used) }}</div>
             </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="text-center space-y-5 fade-in-up">
-            <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                <a href="{{ route('game.play', $session->mode) }}" class="btn-game btn-primary-game btn-lg">
-                    <i class="fas fa-redo"></i> เล่นอีกครั้ง
-                </a>
-                <a href="{{ route('game.index') }}" class="btn-game btn-outline-game btn-lg">
-                    <i class="fas fa-gamepad"></i> เลือกโหมดอื่น
-                </a>
-                @if($session->mode === 'ranking')
-                <a href="{{ route('game.leaderboard') }}" class="btn-game btn-secondary-game btn-lg">
-                    <i class="fas fa-trophy"></i> ดูอันดับ
-                </a>
-                @endif
+            <div class="p-3.5 bg-slate-50 rounded-xl text-center">
+                <div class="text-xs text-slate-500">ตัวช่วยที่ใช้</div>
+                <div class="text-lg font-bold text-slate-900 heading-font mt-0.5">{{ $helpersUsedCount }} / 4</div>
             </div>
-
-            <!-- Share Results -->
-            <div class="pt-2">
-                <p class="text-white/60 mb-3 text-sm">แชร์ผลคะแนนของคุณ</p>
-                <div class="flex justify-center gap-3">
-                    <button class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition" onclick="shareToFacebook()">
-                        <i class="fab fa-facebook-f"></i>
-                    </button>
-                    <button class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition" onclick="shareToTwitter()">
-                        <i class="fab fa-twitter"></i>
-                    </button>
-                    <button class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition" onclick="shareToLine()">
-                        <i class="fab fa-line"></i>
-                    </button>
-                    <button class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition" onclick="copyResult()" id="copy-btn">
-                        <i class="fas fa-copy"></i>
-                    </button>
-                </div>
+            <div class="p-3.5 bg-slate-50 rounded-xl text-center">
+                <div class="text-xs text-slate-500">เฉลี่ย/ข้อ</div>
+                <div class="text-lg font-bold text-slate-900 heading-font mt-0.5">{{ $averageTimePerQuestion }}s</div>
+            </div>
+            <div class="p-3.5 bg-slate-50 rounded-xl text-center">
+                <div class="text-xs text-slate-500">วิชา</div>
+                <div class="text-base font-bold text-slate-900 heading-font mt-0.5 truncate">{{ $session->subject->name ?? 'หลายวิชา' }}</div>
             </div>
         </div>
     </div>
+
+    @if($session->mode === 'ranking' && $leaderboardPosition)
+    <div class="rounded-2xl p-6 mb-6 text-center text-white bg-gradient-to-r from-[#6D28D9] to-[#F59E0B] shadow-md fade-in-up">
+        <div class="text-xs font-bold uppercase tracking-wider opacity-90">อันดับของคุณ</div>
+        <div class="text-4xl sm:text-5xl font-extrabold heading-font my-1">#{{ $leaderboardPosition }}</div>
+        <div class="text-sm opacity-90">จากทั้งหมด {{ $totalPlayers }} คน</div>
+    </div>
+    @endif
+
+    <!-- Question Review -->
+    <div class="card-game rounded-2xl p-5 sm:p-6 mb-6 fade-in-up">
+        <h2 class="text-base font-bold text-slate-900 mb-4 heading-font">รายละเอียดคำตอบ</h2>
+        <div class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+            @foreach($questionAnswers as $index => $qa)
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border {{ $qa['correct'] ? 'bg-emerald-50/70 border-emerald-200' : 'bg-red-50/70 border-red-200' }}">
+                <div class="min-w-0">
+                    <h4 class="font-bold text-slate-900 text-sm">ข้อ {{ $index + 1 }}: {{ Str::limit($qa['question'], 60) }}</h4>
+                    <p class="text-xs text-slate-600 mt-0.5">
+                        คำตอบของคุณ: <span class="font-semibold">{{ $qa['selected_answer'] ? $qa['selected_option'] : 'ไม่ตอบ' }}</span>
+                        @if(!$qa['correct'])
+                            <span class="text-emerald-700 font-semibold ml-1">| เฉลย: {{ $qa['correct_option'] }}</span>
+                        @endif
+                    </p>
+                </div>
+                <span class="shrink-0 text-sm font-bold {{ $qa['correct'] ? 'text-emerald-600' : 'text-red-600' }}">
+                    {{ $qa['correct'] ? '✓ ถูก' : '✗ ผิด' }}
+                </span>
+            </div>
+            @endforeach
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap justify-center gap-3 fade-in-up">
+        <a href="{{ route('game.play', $session->mode) }}" class="btn-game btn-primary-game">เล่นอีกครั้ง</a>
+        <a href="{{ route('game.leaderboard') }}" class="btn-game btn-danger-game">ดูอันดับ</a>
+        <a href="{{ route('home') }}" class="btn-game btn-ghost-game">กลับหน้าหลัก</a>
+    </div>
 </div>
-
-@push('scripts')
-{{-- Server-rendered score data for public/js/game-results-share.js — kept
-     inline (small config/data passing only; see T4.7) since it can't be
-     baked into a static asset file. --}}
-<script>
-    window.gameResultsShareData = {
-        totalScore: {{ $session->total_score }},
-        correctAnswers: {{ $correctAnswers }},
-        totalQuestions: {{ $totalQuestions }},
-        accuracy: {{ $accuracy }},
-    };
-</script>
-<script src="{{ asset('js/game-results-share.js') }}"></script>
-@endpush
-
 @endsection

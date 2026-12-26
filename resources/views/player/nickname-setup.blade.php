@@ -7,11 +7,11 @@
     <div class="max-w-md w-full">
         <!-- Header -->
         <div class="text-center mb-8 fade-in-up">
-            <div class="w-20 h-20 mx-auto mb-4 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
+            <div class="w-20 h-20 mx-auto mb-4 bg-white border border-slate-200 shadow-sm rounded-3xl flex items-center justify-center">
                 <span class="text-4xl">🎮</span>
             </div>
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-white mb-2 heading-font drop-shadow-lg">ยินดีต้อนรับ!</h1>
-            <p class="text-white/70">ตั้งชื่อเล่นเพื่อเริ่มต้นการผจญภัย</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1.5 heading-font">ยินดีต้อนรับ!</h1>
+            <p class="text-slate-500 text-sm sm:text-base">ตั้งชื่อเล่นเพื่อเริ่มต้นการผจญภัย</p>
         </div>
 
         <!-- Nickname Form -->
@@ -39,7 +39,7 @@
                         </div>
                         @error('nickname')
                             <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                                <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                 {{ $message }}
                             </p>
                         @enderror
                     </div>
@@ -50,7 +50,7 @@
                         disabled
                         class="btn-game btn-success-game w-full btn-lg disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none"
                     >
-                        <i class="fas fa-rocket"></i> เริ่มเล่น
+                         เริ่มเล่น
                     </button>
                 </div>
             </form>
@@ -59,23 +59,23 @@
         <!-- Info -->
         <div class="card-game rounded-2xl p-5 mt-5 fade-in-up">
             <h3 class="text-sm font-bold text-gray-700 mb-3">
-                <i class="fas fa-info-circle text-indigo-400 mr-1.5"></i>ข้อมูลเพิ่มเติม
+                <span aria-hidden="true" class="inline-block mr-1">ℹ️</span>ข้อมูลเพิ่มเติม
             </h3>
             <ul class="text-gray-500 text-xs space-y-1.5">
                 <li class="flex items-start gap-2">
-                    <i class="fas fa-check text-green-400 mt-0.5"></i>
+                    <span aria-hidden="true" class="inline-block mr-1">✓</span>
                     ชื่อเล่นจะถูกบันทึกไว้ในเครื่องของคุณ
                 </li>
                 <li class="flex items-start gap-2">
-                    <i class="fas fa-check text-green-400 mt-0.5"></i>
+                    <span aria-hidden="true" class="inline-block mr-1">✓</span>
                     คุณสามารถเปลี่ยนชื่อเล่นได้ภายหลัง
                 </li>
                 <li class="flex items-start gap-2">
-                    <i class="fas fa-check text-green-400 mt-0.5"></i>
+                    <span aria-hidden="true" class="inline-block mr-1">✓</span>
                     ชื่อเล่นจะแสดงในกระดานคะแนน
                 </li>
                 <li class="flex items-start gap-2">
-                    <i class="fas fa-check text-green-400 mt-0.5"></i>
+                    <span aria-hidden="true" class="inline-block mr-1">✓</span>
                     ไม่ต้องลงทะเบียนหรือใส่รหัสผ่าน
                 </li>
             </ul>

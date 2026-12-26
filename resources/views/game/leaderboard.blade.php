@@ -8,11 +8,11 @@
 
         <!-- Header -->
         <div class="text-center mb-8 fade-in-up">
-            <div class="w-20 h-20 mx-auto mb-4 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
+            <div class="w-20 h-20 mx-auto mb-4 bg-white border border-slate-200 shadow-sm rounded-3xl flex items-center justify-center">
                 <span class="text-4xl">🏆</span>
             </div>
-            <h1 class="text-4xl sm:text-5xl font-extrabold text-white mb-2 heading-font drop-shadow-lg">อันดับคะแนน</h1>
-            <p class="text-white/70">ผู้เล่นที่ทำคะแนนสูงสุด</p>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-1.5 heading-font">อันดับคะแนน</h1>
+            <p class="text-slate-500 text-sm sm:text-base">ผู้เล่นที่ทำคะแนนสูงสุด</p>
         </div>
 
         <!-- Filters -->
@@ -41,7 +41,7 @@
                 </div>
                 <div class="w-full sm:w-auto">
                     <button type="submit" class="btn-game btn-primary-game w-full sm:w-auto">
-                        <i class="fas fa-search"></i> ค้นหา
+                        <span aria-hidden="true" class="inline-block mr-1">🔍</span> ค้นหา
                     </button>
                 </div>
             </form>
@@ -90,7 +90,7 @@
         <div class="card-game rounded-2xl overflow-hidden fade-in-up">
             <div class="bg-gradient-to-r from-indigo-500 to-purple-500 p-5">
                 <h2 class="text-lg font-bold text-white heading-font flex items-center gap-2">
-                    <i class="fas fa-list-ol"></i> อันดับคะแนนทั้งหมด
+                    <span aria-hidden="true" class="inline-block mr-1">🏆</span> อันดับคะแนนทั้งหมด
                 </h2>
             </div>
 
@@ -115,11 +115,11 @@
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-base font-extrabold text-gray-700 heading-font">{{ $index + 1 }}</span>
                                     @if($index === 0)
-                                        <i class="fas fa-crown text-amber-400 text-xs"></i>
+                                        <span aria-hidden="true" class="inline-block mr-1">👑</span>
                                     @elseif($index === 1)
-                                        <i class="fas fa-medal text-gray-400 text-xs"></i>
+                                        <span aria-hidden="true" class="inline-block mr-1">🥈</span>
                                     @elseif($index === 2)
-                                        <i class="fas fa-award text-orange-400 text-xs"></i>
+                                        <span aria-hidden="true" class="inline-block mr-1">🥉</span>
                                     @endif
                                 </div>
                             </td>
@@ -158,7 +158,7 @@
                             </td>
                             <td class="text-center px-4 py-3 hidden md:table-cell">
                                 <span class="text-gray-600 text-xs">
-                                    <i class="fas fa-clock text-gray-400 mr-0.5"></i>{{ gmdate('i:s', $record->time_used) }}
+                                    <span aria-hidden="true" class="inline-block mr-1">⏱️</span>{{ gmdate('i:s', $record->time_used) }}
                                 </span>
                             </td>
                             <td class="px-4 py-3 hidden lg:table-cell">
@@ -195,7 +195,7 @@
             <h3 class="text-xl font-bold text-gray-600 mb-2 heading-font">ยังไม่มีข้อมูลอันดับ</h3>
             <p class="text-gray-400 text-sm mb-6">เป็นคนแรกที่จะขึ้นอันดับกันเถอะ!</p>
             <a href="{{ route('game.index') }}" class="btn-game btn-primary-game btn-lg">
-                <i class="fas fa-play"></i> เริ่มเล่นเกม
+                <span aria-hidden="true" class="inline-block mr-1">▶</span> เริ่มเล่นเกม
             </a>
         </div>
         @endif
@@ -204,10 +204,10 @@
         <div class="text-center mt-8 fade-in-up">
             <div class="flex flex-col sm:flex-row gap-3 justify-center">
                 <a href="{{ route('game.index') }}" class="btn-game btn-ghost-game btn-lg">
-                    <i class="fas fa-gamepad"></i> เล่นเกม
+                    <span aria-hidden="true" class="inline-block mr-1">🎮</span> เล่นเกม
                 </a>
                 <button onclick="window.location.reload()" class="btn-game btn-ghost-game btn-lg">
-                    <i class="fas fa-sync-alt"></i> รีเฟรช
+                    <span aria-hidden="true" class="inline-block mr-1">↻</span> รีเฟรช
                 </button>
             </div>
         </div>

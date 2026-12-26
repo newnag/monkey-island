@@ -1,337 +1,183 @@
 /*
- * Monkey Island — shared game theme, glassmorphism, and animation styles.
- *
- * Extracted (T4.7) from the inline <style> blocks in:
- *   - resources/views/game/layout.blade.php (game theme: gradient background,
- *     glass cards, nav, buttons, timer, fade-in-up, floating particles)
- *   - resources/views/cards/_card_modal.blade.php (card detail modal: rarity
- *     borders/glow, shine effect, stars)
- *
- * Loaded globally via resources/css/app.css / Vite, so every page extending
- * game.layout gets these classes/keyframes without re-declaring them.
- *
- * NOTE on rarity-card-* / legendary-glow duplication: gacha/index.blade.php,
- * cards/index.blade.php, and cards/collection.blade.php each define their own
- * `.rarity-card-*` border/box-shadow rules with slightly different alpha
- * values — those were left in place per-page (moving them here would change
- * which value wins once loaded globally). Only the `legendary-glow` keyframe
- * and `.line-clamp-2` utility, which were byte-for-byte identical across all
- * three pages, were deduplicated here. cards/show.blade.php defines its own
- * distinct (larger-radius) `legendary-glow` keyframe locally — that one was
- * intentionally left as-is since its values differ from this shared one.
+ * Monkey Island — Phase 3: Modern Playful Quiz Design System (Concept 3)
+ * Palette:
+ *   Background: #F8FAFC | Surface: #FFFFFF | Border: #E2E8F0
+ *   Modes: Single #2563EB | Mixed #EA580C | Fun #10B981 | Ranking PRO #6D28D9 / #F59E0B
+ *   Fonts: IBM Plex Sans Thai (body), Prompt (headings)
  */
 
-/* ==========================================================================
-   Game theme (game/layout.blade.php)
-   ========================================================================== */
-
 :root {
-    --color-primary: #6366f1;
-    --color-primary-dark: #4f46e5;
-    --color-secondary: #f59e0b;
-    --color-accent: #10b981;
-    --color-danger: #ef4444;
-    --color-surface: rgba(255, 255, 255, 0.92);
-    --color-surface-hover: rgba(255, 255, 255, 0.97);
-    --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
-    --shadow-card-hover: 0 12px 40px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);
+    --quiz-bg: #f8fafc;
+    --quiz-surface: #ffffff;
+    --quiz-border: #e2e8f0;
+    --quiz-text: #0f172a;
+    --quiz-muted: #64748b;
+    --mode-single: #2563eb;
+    --mode-mixed: #ea580c;
+    --mode-fun: #10b981;
+    --mode-ranking: #6d28d9;
+    --mode-ranking-gold: #f59e0b;
+    --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-card-hover: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
 }
 
-* {
-    font-family: 'Nunito', 'Figtree', sans-serif;
+body {
+    font-family: 'IBM Plex Sans Thai', 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--quiz-bg);
+    color: var(--quiz-text);
+    overflow-x: hidden;
 }
 
 h1, h2, h3, .heading-font {
-    font-family: 'Fredoka', sans-serif;
+    font-family: 'Prompt', 'IBM Plex Sans Thai', sans-serif;
 }
 
+/* Main light playful canvas */
 .game-container {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #fda085 100%);
-    background-size: 400% 400%;
-    animation: gradientShift 15s ease infinite;
+    background-color: var(--quiz-bg);
+    background-image:
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.06) 0px, transparent 45%),
+        radial-gradient(at 100% 0%, rgba(109, 40, 217, 0.06) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
     min-height: 100vh;
     position: relative;
 }
 
-.game-container::before {
-    content: '';
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background:
-        radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.08) 0%, transparent 50%),
-        radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.05) 0%, transparent 70%);
-    pointer-events: none;
-    z-index: 0;
-}
-
-.game-container > * {
-    position: relative;
-    z-index: 1;
-}
-
-@keyframes gradientShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-/* Glass card - light version */
+/* Clean white cards */
 .card-game {
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    background: var(--color-surface);
-    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: var(--quiz-surface);
+    border: 1px solid var(--quiz-border);
     box-shadow: var(--shadow-card);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
 }
 
 .card-game:hover {
     box-shadow: var(--shadow-card-hover);
 }
 
-/* Glass card - dark version */
-.card-game-dark {
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    background: rgba(15, 23, 42, 0.75);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-}
-
-/* Navigation */
+/* Top Pill Nav */
 .game-nav {
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    background: rgba(255, 255, 255, 0.12);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--quiz-border);
 }
 
-.game-nav a {
-    color: rgba(255, 255, 255, 0.85);
-    transition: all 0.2s ease;
-    font-weight: 600;
-}
-
-.game-nav a:hover {
-    color: white;
-    text-shadow: 0 0 12px rgba(255, 255, 255, 0.3);
-}
-
-/* Option buttons */
-.option-button {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    background: var(--color-surface);
-}
-
-.option-button:hover {
-    background: var(--color-surface-hover);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card-hover);
-}
-
-.correct-answer {
-    background: rgba(34, 197, 94, 0.95) !important;
-    color: white !important;
-    box-shadow: 0 0 24px rgba(34, 197, 94, 0.4);
-}
-
-.wrong-answer {
-    background: rgba(239, 68, 68, 0.95) !important;
-    color: white !important;
-    box-shadow: 0 0 24px rgba(239, 68, 68, 0.4);
-}
-
-/* Helper buttons */
-.helper-button {
-    background: rgba(255, 255, 255, 0.2);
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    transition: all 0.3s ease;
-}
-
-.helper-button:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.3);
-    transform: scale(1.05);
-}
-
-.helper-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* Timer animation */
-.timer {
-    background: linear-gradient(45deg, #ff6b6b, #ffa500);
-    background-size: 200% 200%;
-    animation: gradient 2s ease infinite;
-}
-
-@keyframes gradient {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-.pulse {
-    animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-@keyframes pulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.05); opacity: 0.85; }
-}
-
-/* Reusable button system */
+/* Buttons */
 .btn-game {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    font-weight: 700;
-    border-radius: 9999px;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
-    text-decoration: none;
-    font-size: 0.95rem;
+    padding: 0.6875rem 1.25rem;
+    border-radius: 0.875rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     cursor: pointer;
-    border: none;
+    text-decoration: none;
 }
 
-.btn-game:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+.btn-game:active:not(:disabled) {
+    transform: scale(0.98);
 }
 
-.btn-game:active { transform: translateY(0); }
-.btn-game:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-.btn-primary-game { background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; }
-.btn-secondary-game { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
-.btn-success-game { background: linear-gradient(135deg, #10b981, #059669); color: white; }
-.btn-danger-game { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
-.btn-ghost-game { background: rgba(255, 255, 255, 0.18); color: white; border: 2px solid rgba(255, 255, 255, 0.25); }
-.btn-ghost-game:hover { background: rgba(255, 255, 255, 0.28); }
-.btn-outline-game { background: white; color: #374151; border: 2px solid #e5e7eb; }
-.btn-outline-game:hover { border-color: #d1d5db; background: #f9fafb; }
-.btn-lg { padding: 1rem 2rem; font-size: 1.1rem; }
-
-/* Section fade-in animation */
-.fade-in-up {
-    animation: fadeInUp 0.6s ease-out forwards;
-    opacity: 0;
+.btn-lg {
+    padding: 0.875rem 1.75rem;
+    font-size: 1rem;
+    border-radius: 1rem;
 }
 
+.btn-primary-game {
+    background: var(--mode-single);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+.btn-primary-game:hover:not(:disabled) {
+    background: #1d4ed8;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+}
+
+.btn-secondary-game {
+    background: var(--mode-mixed);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+}
+.btn-secondary-game:hover:not(:disabled) {
+    background: #c2410c;
+    box-shadow: 0 6px 16px rgba(234, 88, 12, 0.35);
+}
+
+.btn-success-game {
+    background: var(--mode-fun);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+}
+.btn-success-game:hover:not(:disabled) {
+    background: #059669;
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+}
+
+.btn-danger-game {
+    background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 65%, #f59e0b 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(109, 40, 217, 0.28);
+}
+.btn-danger-game:hover:not(:disabled) {
+    filter: brightness(1.06);
+    box-shadow: 0 6px 18px rgba(109, 40, 217, 0.36);
+}
+
+.btn-ghost-game {
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+}
+.btn-ghost-game:hover:not(:disabled) {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+/* Option & Feedback States */
+.option-button {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #ffffff;
+}
+.correct-answer {
+    background: #10b981 !important;
+    color: #ffffff !important;
+    border-color: #059669 !important;
+}
+.wrong-answer {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    border-color: #dc2626 !important;
+}
+
+/* Animations */
 @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(20px); }
+    from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
-.fade-in-up:nth-child(2) { animation-delay: 0.08s; }
-.fade-in-up:nth-child(3) { animation-delay: 0.16s; }
-.fade-in-up:nth-child(4) { animation-delay: 0.24s; }
-.fade-in-up:nth-child(5) { animation-delay: 0.32s; }
-
-/* Scrollbar */
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); }
-::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.15); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.25); }
-
-/* Floating particles */
-.floating-particle {
-    position: fixed;
-    border-radius: 50%;
-    pointer-events: none;
-    opacity: 0.12;
-    z-index: 0;
+.fade-in-up {
+    animation: fadeInUp 0.35s ease-out both;
 }
 
-@keyframes float1 {
-    0%, 100% { transform: translateY(0) translateX(0); }
-    25% { transform: translateY(-20px) translateX(10px); }
-    50% { transform: translateY(-10px) translateX(-5px); }
-    75% { transform: translateY(-25px) translateX(8px); }
-}
-@keyframes float2 {
-    0%, 100% { transform: translateY(0) translateX(0); }
-    33% { transform: translateY(-15px) translateX(-12px); }
-    66% { transform: translateY(-30px) translateX(6px); }
-}
-@keyframes float3 {
-    0%, 100% { transform: translateY(0) translateX(0); }
-    50% { transform: translateY(-20px) translateX(-15px); }
-}
-
-/* ==========================================================================
-   Shared card/gacha rarity animations
-   (deduplicated identical rules from gacha/index.blade.php,
-   cards/index.blade.php, cards/collection.blade.php)
-   ========================================================================== */
-
+/* Card Modal & Rarity Utilities */
 @keyframes legendary-glow {
-    0%, 100% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.5), 0 0 40px rgba(245, 158, 11, 0.3); }
-    50% { box-shadow: 0 0 40px rgba(245, 158, 11, 0.8), 0 0 60px rgba(245, 158, 11, 0.5); }
+    0%, 100% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.45); }
+    50% { box-shadow: 0 0 28px rgba(245, 158, 11, 0.75); }
 }
+
+.rarity-border-common { border: 2px solid #cbd5e1; }
+.rarity-border-rare { border: 2px solid #3b82f6; box-shadow: 0 6px 18px rgba(59, 130, 246, 0.16); }
+.rarity-border-epic { border: 2px solid #8b5cf6; box-shadow: 0 6px 20px rgba(139, 92, 246, 0.22); }
+.rarity-border-legendary { border: 2px solid #f59e0b; animation: legendary-glow 2.4s ease-in-out infinite; }
 
 .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-}
-
-/* ==========================================================================
-   Card detail modal (cards/_card_modal.blade.php)
-   ========================================================================== */
-
-/* Rarity border gradients */
-.rarity-border-common    { background: linear-gradient(135deg, #9ca3af, #6b7280, #9ca3af); }
-.rarity-border-rare      { background: linear-gradient(135deg, #60a5fa, #2563eb, #60a5fa); }
-.rarity-border-epic      { background: linear-gradient(135deg, #c084fc, #9333ea, #c084fc); }
-.rarity-border-legendary { background: linear-gradient(135deg, #fbbf24, #f97316, #facc15, #f97316, #fbbf24); background-size: 300% 300%; animation: legendary-border 3s ease infinite; }
-
-@keyframes legendary-border {
-    0%   { background-position: 0%   50%; }
-    50%  { background-position: 100% 50%; }
-    100% { background-position: 0%   50%; }
-}
-
-/* Glow shadows per rarity */
-.rarity-glow-common    { box-shadow: 0 0 30px rgba(156,163,175,0.4), 0 25px 50px rgba(0,0,0,0.6); }
-.rarity-glow-rare      { box-shadow: 0 0 30px rgba(96,165,250,0.5), 0 0 60px rgba(37,99,235,0.3), 0 25px 50px rgba(0,0,0,0.6); }
-.rarity-glow-epic      { box-shadow: 0 0 30px rgba(192,132,252,0.6), 0 0 60px rgba(147,51,234,0.4), 0 25px 50px rgba(0,0,0,0.6); }
-.rarity-glow-legendary { box-shadow: 0 0 40px rgba(251,191,36,0.7), 0 0 80px rgba(249,115,22,0.5), 0 25px 50px rgba(0,0,0,0.6); }
-
-/* Shine beam for epic/legendary */
-.shine-beam {
-    position: absolute;
-    top: -50%;
-    left: -60%;
-    width: 40%;
-    height: 200%;
-    background: linear-gradient(to right, transparent, rgba(255,255,255,0.15), transparent);
-    transform: rotate(25deg);
-    animation: shine-move 4s ease-in-out infinite;
-}
-
-@keyframes shine-move {
-    0%   { left: -60%; }
-    40%  { left: 120%; }
-    100% { left: 120%; }
-}
-
-/* Modal open animation */
-#card-modal.modal-open { display: flex !important; }
-#modal-content.modal-visible { transform: scale(1) !important; opacity: 1 !important; }
-
-/* Stars */
-.star-common    { color: #9ca3af; }
-.star-rare      { color: #60a5fa; }
-.star-epic      { color: #c084fc; filter: drop-shadow(0 0 4px #a855f7); }
-.star-legendary { color: #fbbf24; filter: drop-shadow(0 0 6px #f59e0b); animation: star-pulse 1.5s ease-in-out infinite; }
-
-@keyframes star-pulse {
-    0%, 100% { filter: drop-shadow(0 0 4px #f59e0b); }
-    50%       { filter: drop-shadow(0 0 12px #fbbf24); }
 }

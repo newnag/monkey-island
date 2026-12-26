@@ -5,8 +5,8 @@
     <div class="max-w-2xl mx-auto">
         <!-- Back Button -->
         <div class="mb-6">
-            <a href="{{ url()->previous() }}" class="inline-flex items-center text-white/80 hover:text-white transition bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl">
-                <i class="fas fa-arrow-left mr-2"></i>กลับ
+            <a href="{{ url()->previous() }}" class="inline-flex items-center text-slate-600 hover:text-slate-900 transition bg-white border border-slate-200 shadow-sm px-4 py-2 rounded-xl">
+                <span aria-hidden="true" class="inline-block mr-1">←</span>กลับ
             </a>
         </div>
 
@@ -32,7 +32,7 @@
                 <div class="bg-white rounded-2xl overflow-hidden">
                     <!-- Card Image -->
                     <div class="relative">
-                        <img class="w-full h-80 object-cover" src="{{ $card->image_url }}" alt="{{ $card->name }}">
+                        <img loading="lazy" decoding="async" class="w-full h-80 object-cover" src="{{ $card->image_url }}" alt="{{ $card->name }}">
                         <div class="absolute top-4 right-4">
                             <span class="px-4 py-2 rounded-full text-sm font-bold text-white {{ $badgeColors[$card->rarity] }}">
                                 {{ $card->rarity_name }}
@@ -87,10 +87,10 @@
                         <!-- Actions -->
                         <div class="flex gap-3">
                             <a href="{{ route('gacha.index') }}" class="btn-game flex-1 py-4 rounded-xl font-bold text-center shadow-lg transition-all duration-200">
-                                <i class="fas fa-gift mr-2"></i>สุ่มการ์ด
+                                <span aria-hidden="true" class="inline-block mr-1">🎁</span>สุ่มการ์ด
                             </a>
                             <a href="{{ route('cards.index') }}" class="flex-1 py-4 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white rounded-xl font-bold text-center shadow-lg transition-all duration-200">
-                                <i class="fas fa-book mr-2"></i>สมุดการ์ด
+                                <span aria-hidden="true" class="inline-block mr-1">📚</span>สมุดการ์ด
                             </a>
                         </div>
                     </div>

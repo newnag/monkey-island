@@ -12,7 +12,19 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['IBM Plex Sans Thai', 'Prompt', ...defaultTheme.fontFamily.sans],
+                heading: ['Prompt', 'IBM Plex Sans Thai', ...defaultTheme.fontFamily.sans],
+            },
+            colors: {
+                quiz: {
+                    bg: '#F8FAFC',
+                    surface: '#FFFFFF',
+                    single: '#2563EB',
+                    mixed: '#EA580C',
+                    fun: '#10B981',
+                    ranking: '#6D28D9',
+                    gold: '#F59E0B',
+                },
             },
         },
     },

@@ -5,22 +5,22 @@
     <div class="max-w-6xl mx-auto">
         <!-- Header -->
         <div class="text-center mb-8 fade-in-up">
-            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-3 heading-font drop-shadow-lg">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-1.5 heading-font">
                 🎰 กาชาปอง
             </h1>
-            <p class="text-white/70">สุ่มรับการ์ดเทพเจ้าสุดพิเศษ!</p>
+            <p class="text-slate-500 text-sm sm:text-base">สุ่มรับการ์ดเทพเจ้าสุดพิเศษ!</p>
         </div>
 
         <!-- Navigation -->
         <div class="flex justify-center gap-2 sm:gap-3 mb-8 fade-in-up">
-            <a href="{{ route('gacha.index') }}" class="px-4 sm:px-6 py-2 bg-white/20 backdrop-blur text-white rounded-full font-semibold shadow-lg border border-white/20 text-sm">
-                <i class="fas fa-gift mr-1.5"></i>สุ่มการ์ด
+            <a href="{{ route('gacha.index') }}" class="px-4 sm:px-5 py-2 bg-blue-600 text-white rounded-full font-semibold shadow-sm text-sm">
+                <span aria-hidden="true" class="inline-block mr-1">🎁</span>สุ่มการ์ด
             </a>
-            <a href="{{ route('cards.index') }}" class="px-4 sm:px-6 py-2 bg-white/10 text-white/80 rounded-full font-semibold hover:bg-white/20 transition text-sm">
-                <i class="fas fa-book mr-1.5"></i>สมุดการ์ด
+            <a href="{{ route('cards.index') }}" class="px-4 sm:px-5 py-2 bg-white text-slate-600 hover:text-slate-900 border border-slate-200 rounded-full font-semibold shadow-sm transition text-sm">
+                <span aria-hidden="true" class="inline-block mr-1">📚</span>สมุดการ์ด
             </a>
-            <a href="{{ route('cards.collection') }}" class="px-4 sm:px-6 py-2 bg-white/10 text-white/80 rounded-full font-semibold hover:bg-white/20 transition text-sm">
-                <i class="fas fa-folder mr-1.5"></i>คอลเลกชัน
+            <a href="{{ route('cards.collection') }}" class="px-4 sm:px-5 py-2 bg-white text-slate-600 hover:text-slate-900 border border-slate-200 rounded-full font-semibold shadow-sm transition text-sm">
+                <span aria-hidden="true" class="inline-block mr-1">🗂️</span>คอลเลกชัน
             </a>
         </div>
 
@@ -68,10 +68,10 @@
             <!-- Draw Buttons -->
             <div class="flex flex-col sm:flex-row justify-center gap-4">
                 <button onclick="drawSingle()" id="btn-single" data-draw-url="{{ route('gacha.draw.single') }}" class="btn-game btn-primary-game btn-lg">
-                    <i class="fas fa-star"></i> สุ่ม 1 ครั้ง
+                    <span aria-hidden="true" class="inline-block mr-1">⭐</span> สุ่ม 1 ครั้ง
                 </button>
                 <button onclick="drawMultiple()" id="btn-multi" data-draw-url="{{ route('gacha.draw.multiple') }}" class="btn-game bg-gradient-to-r from-purple-500 to-pink-500 text-white btn-lg hover:from-purple-600 hover:to-pink-600">
-                    <i class="fas fa-layer-group"></i> สุ่ม 10 ครั้ง
+                    <span aria-hidden="true" class="inline-block mr-1">✨</span> สุ่ม 10 ครั้ง
                 </button>
             </div>
         </div>
@@ -79,7 +79,7 @@
         <!-- Rarity Info -->
         <div class="card-game rounded-2xl p-6 fade-in-up">
             <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">
-                <i class="fas fa-info-circle mr-2 text-blue-500"></i>อัตราการดรอป
+                <span aria-hidden="true" class="inline-block mr-1">ℹ️</span>อัตราการดรอป
             </h3>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 @foreach($rarityInfo as $key => $info)
@@ -99,7 +99,7 @@
         <div class="card-glow p-1 bg-gradient-to-br">
             <div class="bg-white rounded-xl overflow-hidden">
                 <div class="relative">
-                    <img class="card-image w-full h-48 object-cover" src="" alt="">
+                    <img loading="lazy" decoding="async" class="card-image w-full h-48 object-cover" src="" alt="">
                     <div class="absolute top-2 right-2">
                         <span class="card-rarity-badge px-3 py-1 rounded-full text-xs font-bold text-white"></span>
                     </div>
