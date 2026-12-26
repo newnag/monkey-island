@@ -34,17 +34,19 @@ class PlayerCard extends Model
     }
 
     /**
-     * Add card to player's collection
+     * Add card to player's collection with row-level lock when inside a transaction.
      */
     public static function addToCollection($playerId, $cardId, $quantity = 1)
     {
         $playerCard = self::where('player_id', $playerId)
             ->where('card_id', $cardId)
+            ->lockForUpdate()
             ->first();
 
         if ($playerCard) {
             $playerCard->increment('quantity', $quantity);
-            return $playerCard;
+
+            return $playerCard->fresh();
         }
 
         return self::create([

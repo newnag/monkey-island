@@ -205,6 +205,10 @@ class GameSessionService
 
     public function putState(string $sessionId, array $state): void
     {
+        if (! isset($state['question_started_at_ms'])) {
+            $state['question_started_at_ms'] = (int) round(now()->getPreciseTimestamp(3));
+        }
+
         Session::put("game_session_{$sessionId}", $state);
     }
 

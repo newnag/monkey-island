@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Subject;
+use App\Services\AdminAuditService;
 use App\Services\CacheService;
 use Illuminate\Http\Request;
 
@@ -39,7 +40,11 @@ class SubjectController extends Controller
             'status' => 'required|in:active,inactive',
         ]);
 
-        Subject::create($validated);
+        $subject = Subject::create($validated);
+
+        AdminAuditService::record('created', 'subject', $subject->id, "Created subject {$subject->name}", [
+            'name' => $subject->name,
+        ], $request);
 
         // Clear subject cache
         CacheService::clearSubjectCache();
@@ -80,6 +85,10 @@ class SubjectController extends Controller
 
         $subject->update($validated);
 
+        AdminAuditService::record('updated', 'subject', $subject->id, "Updated subject {$subject->name}", [
+            'name' => $subject->name,
+        ], $request);
+
         // Clear subject cache
         CacheService::clearSubjectCache();
 
@@ -97,7 +106,13 @@ class SubjectController extends Controller
             return back()->with('error', 'ไม่สามารถลบวิชาที่มีข้อสอบอยู่ได้');
         }
 
+        $subjectId = $subject->id;
+        $subjectName = $subject->name;
         $subject->delete();
+
+        AdminAuditService::record('deleted', 'subject', $subjectId, "Deleted subject {$subjectName}", [
+            'name' => $subjectName,
+        ]);
 
         // Clear subject cache
         CacheService::clearSubjectCache();

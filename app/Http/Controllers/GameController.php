@@ -184,12 +184,14 @@ class GameController extends Controller
 
         // All correctness/scoring logic is server-authoritative and lives in
         // GameService — the client only ever supplies which option it picked.
+        $idempotencyKey = $request->header('X-Idempotency-Key') ?? $request->input('idempotency_key');
         $result = $this->gameService->submitAnswer(
             sessionId: $validated['session_id'],
             questionId: (int) $validated['question_id'],
             selectedAnswer: $validated['selected_answer'] ?? null,
             timeLeft: (int) $validated['time_left'],
             timeUp: (bool) ($validated['time_up'] ?? false),
+            idempotencyKey: is_string($idempotencyKey) ? trim($idempotencyKey) : null,
         );
 
         if (! $result['ok']) {

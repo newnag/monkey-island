@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\Player;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Resolves and issues the `player_code` identity cookie.
@@ -55,6 +57,8 @@ class PlayerCookieService
 {
     public const COOKIE_NAME = 'player_code';
 
+    public const NICKNAME_COOKIE_NAME = 'player_nickname';
+
     public const COOKIE_MINUTES = 43200; // 30 days
 
     /**
@@ -81,11 +85,43 @@ class PlayerCookieService
     /**
      * Encrypt and queue the `player_code` cookie for the given player.
      */
-    public function issue(Player $player): void
+    public function issue(Player $player, ?Request $request = null): void
     {
         $minutes = (int) config('game.player_cookie_minutes', self::COOKIE_MINUTES);
+        $secure = $this->shouldBeSecure($request ?? request());
 
-        Cookie::queue(self::COOKIE_NAME, Crypt::encryptString($player->player_code), $minutes);
+        Cookie::queue(Cookie::make(
+            name: self::COOKIE_NAME,
+            value: Crypt::encryptString($player->player_code),
+            minutes: $minutes,
+            path: '/',
+            domain: config('session.domain'),
+            secure: $secure,
+            httpOnly: true,
+            raw: false,
+            sameSite: 'lax',
+        ));
+    }
+
+    /**
+     * Queue a hardened `player_nickname` cookie with explicit HttpOnly / Secure / SameSite.
+     */
+    public function issueNickname(string $nickname, ?Request $request = null): void
+    {
+        $minutes = (int) config('game.player_cookie_minutes', self::COOKIE_MINUTES);
+        $secure = $this->shouldBeSecure($request ?? request());
+
+        Cookie::queue(Cookie::make(
+            name: self::NICKNAME_COOKIE_NAME,
+            value: $nickname,
+            minutes: $minutes,
+            path: '/',
+            domain: config('session.domain'),
+            secure: $secure,
+            httpOnly: true,
+            raw: false,
+            sameSite: 'lax',
+        ));
     }
 
     /**
@@ -115,11 +151,27 @@ class PlayerCookieService
         $player = Player::where('player_code', $raw)->first();
 
         if ($player) {
+            Log::info('player_cookie.legacy_fallback_used', [
+                'player_id' => $player->id,
+                'ip' => request()?->ip(),
+            ]);
+
             // Self-heal: this client now gets a properly encrypted cookie,
             // so the fallback above is never exercised again for them.
             $this->issue($player);
         }
 
         return $player;
+    }
+
+    private function shouldBeSecure(?Request $request): bool
+    {
+        $configured = config('session.secure');
+
+        if (is_bool($configured)) {
+            return $configured || ($request?->isSecure() ?? false);
+        }
+
+        return $request?->isSecure() ?? false;
     }
 }

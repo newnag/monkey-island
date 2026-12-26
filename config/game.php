@@ -65,6 +65,9 @@ return [
     */
     'time_grace_seconds' => 3,
     'extra_time_seconds' => 30,
+    'min_answer_ms' => (int) env('GAME_MIN_ANSWER_MS', 300),
+    'enforce_min_answer_in_tests' => false,
+    'idempotency_ttl_seconds' => 60,
 
     /*
     |--------------------------------------------------------------------------

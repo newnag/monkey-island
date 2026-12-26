@@ -6,7 +6,6 @@ use App\Http\Requests\SetupNicknameRequest;
 use App\Http\Requests\UpdateNicknameRequest;
 use App\Models\Player;
 use App\Services\PlayerCookieService;
-use Illuminate\Support\Facades\Cookie;
 
 class PlayerController extends Controller
 {
@@ -38,9 +37,9 @@ class PlayerController extends Controller
             ]);
         }
 
-        // Set cookies for 30 days
-        $this->playerCookies->issue($player);
-        Cookie::queue('player_nickname', $player->nickname, config('game.player_cookie_minutes'));
+        // Set hardened cookies for 30 days
+        $this->playerCookies->issue($player, $request);
+        $this->playerCookies->issueNickname((string) $player->nickname, $request);
 
         return redirect()->route('home')->with('success', 'ยินดีต้อนรับ '.$player->nickname.'!');
     }
@@ -70,8 +69,8 @@ class PlayerController extends Controller
             'nickname' => $validated['nickname'],
         ]);
 
-        // Update cookie
-        Cookie::queue('player_nickname', $player->nickname, config('game.player_cookie_minutes'));
+        // Update hardened nickname cookie
+        $this->playerCookies->issueNickname((string) $player->nickname, $request);
 
         return redirect()->route('home')->with('success', 'เปลี่ยนชื่อเล่นเป็น '.$player->nickname.' แล้ว!');
     }

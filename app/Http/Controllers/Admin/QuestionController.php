@@ -7,9 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Imports\QuestionsImport;
 use App\Models\Question;
 use App\Models\Subject;
+use App\Services\AdminAuditService;
 use App\Services\CacheService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 
 class QuestionController extends Controller
@@ -82,7 +84,11 @@ class QuestionController extends Controller
             $validated['image_path'] = $request->file('image_path')->store('questions', 'public');
         }
 
-        Question::create($validated);
+        $question = Question::create($validated);
+
+        AdminAuditService::record('created', 'question', $question->id, "Created question #{$question->id}", [
+            'subject_id' => $question->subject_id,
+        ], $request);
 
         // Clear subject cache (เพราะ questions_count เปลี่ยน)
         CacheService::clearSubjectCache();
@@ -163,6 +169,10 @@ class QuestionController extends Controller
 
         $question->update($validated);
 
+        AdminAuditService::record('updated', 'question', $question->id, "Updated question #{$question->id}", [
+            'subject_id' => $question->subject_id,
+        ], $request);
+
         return redirect()->route('admin.questions.index')
             ->with('success', 'คำถามถูกอัปเดตเรียบร้อยแล้ว');
     }
@@ -177,7 +187,13 @@ class QuestionController extends Controller
             Storage::disk('public')->delete($question->image_path);
         }
 
+        $questionId = $question->id;
+        $subjectId = $question->subject_id;
         $question->delete();
+
+        AdminAuditService::record('deleted', 'question', $questionId, "Deleted question #{$questionId}", [
+            'subject_id' => $subjectId,
+        ]);
 
         // Clear subject cache (เพราะ questions_count เปลี่ยน)
         CacheService::clearSubjectCache();
@@ -200,9 +216,20 @@ class QuestionController extends Controller
         ]);
 
         try {
-            Excel::import(new QuestionsImport($request->subject_id), $request->file('file'));
+            $importer = new QuestionsImport((int) $request->subject_id);
+            Excel::import($importer, $request->file('file'));
 
-            return back()->with('success', 'นำเข้าคำถามสำเร็จ');
+            CacheService::clearSubjectCache();
+
+            AdminAuditService::record('imported', 'question', null, "Imported {$importer->getImportedCount()} questions", [
+                'subject_id' => (int) $request->subject_id,
+                'count' => $importer->getImportedCount(),
+                'filename' => $request->file('file')->getClientOriginalName(),
+            ], $request);
+
+            return back()->with('success', "นำเข้าคำถามสำเร็จ ({$importer->getImportedCount()} ข้อ)");
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return back()->with('error', 'เกิดข้อผิดพลาด: '.$e->getMessage());
         }
@@ -213,9 +240,14 @@ class QuestionController extends Controller
      */
     public function export(?Subject $subject = null)
     {
+        $safeSubjectName = $subject ? preg_replace('/[^a-zA-Z0-9ก-๙_-]+/u', '_', $subject->name) : null;
         $filename = $subject
-            ? "questions_{$subject->name}_".date('Y-m-d').'.xlsx'
+            ? "questions_{$safeSubjectName}_".date('Y-m-d').'.xlsx'
             : 'all_questions_'.date('Y-m-d').'.xlsx';
+
+        AdminAuditService::record('exported', 'question', $subject?->id, 'Exported questions spreadsheet', [
+            'subject_id' => $subject?->id,
+        ]);
 
         return Excel::download(new QuestionsExport($subject?->id), $filename);
     }
